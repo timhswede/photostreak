@@ -24,14 +24,12 @@ alter table profiles enable row level security;
 alter table streak_entries enable row level security;
 alter table prompts enable row level security;
 
--- profiles: anyone can read (needed for public profile pages), only the owner can write
 create policy "profiles are publicly readable"
   on profiles for select using (true);
 
 create policy "users can update their own profile"
   on profiles for update using (auth.uid() = id);
 
--- streak_entries: publicly readable (for public profile pages), only owner can write
 create policy "streak entries are publicly readable"
   on streak_entries for select using (true);
 
@@ -41,6 +39,5 @@ create policy "users can insert their own streak entries"
 create policy "users can update their own streak entries"
   on streak_entries for update using (auth.uid() = user_id);
 
--- prompts: readable by everyone, writable by no one via the client
 create policy "prompts are publicly readable"
   on prompts for select using (true);
