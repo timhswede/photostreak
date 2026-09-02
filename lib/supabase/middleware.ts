@@ -33,9 +33,15 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isAuthPage = path === "/login";
 
+  if (user && path === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    return NextResponse.rewrite(url);
+  }
+
   if (user && isAuthPage) {
     const url = request.nextUrl.clone();
-    url.pathname = "/account";
+    url.pathname = "/";
     url.search = "";
     return NextResponse.redirect(url);
   }

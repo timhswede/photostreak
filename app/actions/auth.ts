@@ -27,7 +27,7 @@ export async function login(
     return { error: error.message };
   }
 
-  redirect("/account");
+  redirect("/");
 }
 
 export async function logout() {

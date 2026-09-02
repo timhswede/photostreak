@@ -1,3 +1,4 @@
+import { Providers } from "@/components/providers";
 import { requireUser } from "@/lib/session";
 
 export default async function ProtectedLayout({
@@ -7,5 +8,5 @@ export default async function ProtectedLayout({
 }) {
   await requireUser();
 
-  return children;
+  return <Providers>{children}</Providers>;
 }

@@ -1,6 +1,6 @@
 import { Navbar } from "@/components/navbar";
 import { requireUser } from "@/lib/session";
-import { logout } from "@/lib/actions/auth";
+import { logout } from "@/app/actions/auth";
 import { LogoutButton } from "@/components/logout-button";
 import {
   Card,
