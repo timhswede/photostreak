@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { uploadPhoto } from "@/lib/upload-photo";
 
 type PromptOption = {
   id: string;
@@ -28,17 +29,35 @@ export function StreakEntry({
   prompts: PromptOption[];
 }) {
   const [promptId, setPromptId] = useState(prompts[0]?.id ?? "");
-  const [photoUrl, setPhotoUrl] = useState(
-    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
-  );
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const entries = useStreakEntries(userId);
   const createEntry = useCreateStreakEntry();
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!promptId || !photoUrl.trim()) return;
-    createEntry.mutate({ userId, promptId, photoUrl: photoUrl.trim() });
+    setUploadError(null);
+
+    if (!promptId || !photoFile) return;
+
+    setUploading(true);
+    try {
+      const photoUrl = await uploadPhoto(photoFile, userId);
+      if (photoUrl.trim()) {
+        createEntry.mutate({
+          promptId,
+          photoUrl: photoUrl.trim(),
+        });
+      }
+    } catch (error) {
+      setUploadError(
+        error instanceof Error ? error.message : "Photo upload failed",
+      );
+    } finally {
+      setUploading(false);
+    }
   }
 
   return (
@@ -71,18 +90,32 @@ export function StreakEntry({
                 </select>
               </Field>
               <Field>
-                <FieldLabel htmlFor="photo-url">Photo URL</FieldLabel>
+                <FieldLabel htmlFor="photo">Photo</FieldLabel>
                 <Input
-                  id="photo-url"
-                  value={photoUrl}
-                  onChange={(e) => setPhotoUrl(e.target.value)}
-                  placeholder="https://example.com/photo.jpg"
+                  id="photo"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) =>
+                    setPhotoFile(e.target.files?.[0] ?? null)
+                  }
                 />
               </Field>
-              <Button type="submit" disabled={createEntry.isPending}>
-                {createEntry.isPending ? "Saving…" : "Create entry"}
+              <Button
+                type="submit"
+                disabled={createEntry.isPending || uploading || !photoFile}
+              >
+                {uploading
+                  ? "Uploading…"
+                  : createEntry.isPending
+                    ? "Saving…"
+                    : "Create entry"}
               </Button>
 
+              {uploadError ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {uploadError}
+                </p>
+              ) : null}
               {createEntry.isError ? (
                 <p role="alert" className="text-sm text-destructive">
                   {createEntry.error.message}

@@ -1,4 +1,3 @@
-// hooks/useStreakEntries.ts
 import { useQuery } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
 
