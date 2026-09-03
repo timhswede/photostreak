@@ -5,6 +5,7 @@ import { useStreakEntries } from "@/lib/hooks/use-streak-entries";
 import { useCreateStreakEntry } from "@/lib/hooks/use-create-streak-entry";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { calculateStreak } from "@/lib/streak";
 import {
   Card,
   CardContent,
@@ -35,6 +36,10 @@ export function StreakEntry({
 
   const entries = useStreakEntries(userId);
   const createEntry = useCreateStreakEntry();
+  const streak = calculateStreak(
+    entries.data ?? [],
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+  );
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,6 +72,9 @@ export function StreakEntry({
         <CardHeader>
           <CardTitle>Create a streak entry</CardTitle>
           <CardDescription>Log today&apos;s photo against a prompt.</CardDescription>
+          <CardDescription>
+            Current streak: {streak} day{streak === 1 ? "" : "s"}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col gap-6">
