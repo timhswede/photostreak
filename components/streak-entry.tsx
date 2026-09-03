@@ -164,6 +164,11 @@ export function StreakEntry({
                 className="flex items-center justify-between gap-4 rounded-md border p-3 text-sm"
               >
                 <div>
+                  <img
+                    src={entry.photo_url}
+                    alt={`Streak photo from ${entry.entry_date}`}
+                    className="h-24 w-24 rounded-md object-cover"
+                  />
                   <p className="font-medium">{entry.entry_date}</p>
                   <p className="text-xs text-muted-foreground">
                     prompt: {entry.prompt_id ?? "—"}

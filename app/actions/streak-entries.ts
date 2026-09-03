@@ -8,6 +8,7 @@ export async function createStreakEntry(promptId: string, photoUrl: string, time
   if (!user) throw new Error('Not authenticated')
 
   const localDate = DateTime.now().setZone(timezone).toISODate()
+  if (!localDate) throw new Error('Could not determine local date')
 
   // Check for an already existing entry for the user
   const { data: existing } = await supabase
