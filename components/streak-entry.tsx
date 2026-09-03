@@ -49,6 +49,7 @@ export function StreakEntry({
         createEntry.mutate({
           promptId,
           photoUrl: photoUrl.trim(),
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         });
       }
     } catch (error) {
