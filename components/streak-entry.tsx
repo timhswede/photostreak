@@ -15,46 +15,37 @@ import {
 } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { uploadPhoto } from "@/lib/upload-photo";
+import { useTodaysPrompt } from "@/lib/hooks/use-todays-prompt";
 
-type PromptOption = {
-  id: string;
-  prompt_date: string | null;
-  prompt_text: string;
-};
-
-export function StreakEntry({
-  userId,
-  prompts,
-}: {
-  userId: string;
-  prompts: PromptOption[];
-}) {
-  const [promptId, setPromptId] = useState(prompts[0]?.id ?? "");
+export function StreakEntry({ userId }: { userId: string }) {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const {
+    prompt: todaysPrompt,
+    isLoading: isPromptLoading,
+    error: promptError,
+  } = useTodaysPrompt(timezone);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   const entries = useStreakEntries(userId);
   const createEntry = useCreateStreakEntry();
-  const streak = calculateStreak(
-    entries.data ?? [],
-    Intl.DateTimeFormat().resolvedOptions().timeZone,
-  );
+  const streak = calculateStreak(entries.data ?? [], timezone);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setUploadError(null);
 
-    if (!promptId || !photoFile) return;
+    if (!todaysPrompt || !photoFile) return;
 
     setUploading(true);
     try {
       const photoUrl = await uploadPhoto(photoFile, userId);
       if (photoUrl.trim()) {
         createEntry.mutate({
-          promptId,
+          promptId: todaysPrompt.id,
           photoUrl: photoUrl.trim(),
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          timezone,
         });
       }
     } catch (error) {
@@ -80,23 +71,31 @@ export function StreakEntry({
           <form onSubmit={handleSubmit} className="flex flex-col gap-6">
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="prompt">Prompt</FieldLabel>
-                <select
-                  id="prompt"
-                  value={promptId}
-                  onChange={(e) => setPromptId(e.target.value)}
-                  className="h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-1 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30"
-                >
-                  {prompts.length === 0 ? (
-                    <option value="">No prompts available</option>
-                  ) : (
-                    prompts.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.prompt_date}: {p.prompt_text}
-                      </option>
-                    ))
-                  )}
-                </select>
+                <FieldLabel>Today&apos;s prompt</FieldLabel>
+                {isPromptLoading ? (
+                  <p className="text-sm text-muted-foreground">
+                    Loading today&apos;s prompt…
+                  </p>
+                ) : promptError ? (
+                  <p role="alert" className="text-sm text-destructive">
+                    Failed to load today&apos;s prompt: {promptError.message}
+                  </p>
+                ) : todaysPrompt ? (
+                  <div className="rounded-md border bg-muted/30 p-3">
+                    <p className="text-sm font-medium">
+                      {todaysPrompt.prompt_text}
+                    </p>
+                    {todaysPrompt.prompt_description ? (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {todaysPrompt.prompt_description}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No prompt available for today.
+                  </p>
+                )}
               </Field>
               <Field>
                 <FieldLabel htmlFor="photo">Photo</FieldLabel>
@@ -111,7 +110,12 @@ export function StreakEntry({
               </Field>
               <Button
                 type="submit"
-                disabled={createEntry.isPending || uploading || !photoFile}
+                disabled={
+                  createEntry.isPending ||
+                  uploading ||
+                  !photoFile ||
+                  !todaysPrompt
+                }
               >
                 {uploading
                   ? "Uploading…"
