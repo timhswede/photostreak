@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/navbar";
 import { requireUser } from "@/lib/auth/session";
 import { StreakEntry } from "@/components/streak-entry";
+import { StreakCalendarCard } from "@/components/streak-calendar-card";
 
 export default async function HomePage() {
   const user = await requireUser();
@@ -14,6 +15,7 @@ export default async function HomePage() {
           <p className="text-muted-foreground">Signed in as {user.email}</p>
         </div>
         <StreakEntry userId={user.id} />
+        <StreakCalendarCard userId={user.id} />
       </main>
     </>
   );
