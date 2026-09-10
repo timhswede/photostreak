@@ -1,9 +1,9 @@
 import { Navbar } from "@/components/navbar";
-import { requireUser } from "@/lib/session";
+import { requireUser } from "@/lib/auth/session";
 import { StreakEntry } from "@/components/streak-entry";
 
 export default async function HomePage() {
-  const { user } = await requireUser();
+  const user = await requireUser();
 
   return (
     <>

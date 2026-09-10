@@ -2,33 +2,39 @@
 import { createClient } from '@/lib/supabase/server'
 import { DateTime } from 'luxon'
 
-export async function createStreakEntry(promptId: string, photoUrl: string, timezone: string) {
+export async function createEntry(promptId: string, photoUrl: string, timezone: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Not authenticated')
 
-  const localDate = DateTime.now().setZone(timezone).toISODate()
-  if (!localDate) throw new Error('Could not determine local date')
+  // `created_at` is a `timestamptz`, so exact UTC instants bound the user's
+  // local day reliably: [start of today, start of tomorrow) in their zone.
+  const dayStart = DateTime.now().setZone(timezone).startOf('day')
+  const dayStartUtc = dayStart.toUTC().toISO()
+  const dayEndUtc = dayStart.plus({ days: 1 }).toUTC().toISO()
+  if (!dayStartUtc || !dayEndUtc) throw new Error('Could not determine local day')
 
-  // Check for an already existing entry for the user
-  const { data: existing } = await supabase
+  const { data: todaysEntries, error: selectError } = await supabase
     .from('streak_entries')
-    .select('photo_url')
+    .select('id, photo_url')
     .eq('user_id', user.id)
-    .eq('entry_date', localDate)
-    .maybeSingle()
+    .gte('created_at', dayStartUtc)
+    .lt('created_at', dayEndUtc)
+    .order('created_at', { ascending: false })
+    .limit(1)
 
-  const { error } = await supabase
-    .from('streak_entries')
-    .upsert(
-      {
-        user_id: user.id,
-        photo_url: photoUrl,
-        prompt_id: promptId ?? null,
-        entry_date: localDate,
-      },
-      { onConflict: 'user_id,entry_date' }
-    )
+  if (selectError) throw selectError
+
+  const existing = todaysEntries?.[0]
+
+  const { error } = existing
+    ? await supabase
+        .from('streak_entries')
+        .update({ photo_url: photoUrl, prompt_id: promptId ?? null })
+        .eq('id', existing.id)
+    : await supabase
+        .from('streak_entries')
+        .insert({ user_id: user.id, photo_url: photoUrl, prompt_id: promptId ?? null })
   if (error) throw error
 
   if (existing?.photo_url && existing.photo_url !== photoUrl) {

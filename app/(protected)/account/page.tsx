@@ -1,6 +1,6 @@
 import { Navbar } from "@/components/navbar";
-import { requireUser } from "@/lib/session";
-import { logout } from "@/app/actions/auth";
+import { requireUser } from "@/lib/auth/session";
+import { logout } from "@/lib/auth/actions";
 import { LogoutButton } from "@/components/logout-button";
 import {
   Card,
@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 
 export default async function AccountPage() {
-  const { user } = await requireUser();
+  const user = await requireUser();
 
   return (
     <>

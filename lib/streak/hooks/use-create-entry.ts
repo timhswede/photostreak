@@ -1,13 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { createStreakEntry } from '@/app/actions/streak-entries'
+import { createEntry } from '@/lib/streak/actions/create-entry'
+import { uploadPhoto } from '@/lib/streak/photo'
 
-export function useCreateStreakEntry() {
+export function useCreateEntry(userId: string, timezone: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (vars: { promptId: string; photoUrl: string, timezone: string }) =>
-      createStreakEntry(vars.promptId, vars.photoUrl, vars.timezone),
+    mutationFn: async ({ file, promptId }: { file: File; promptId: string }) => {
+      const photoUrl = await uploadPhoto(file, userId)
+      await createEntry(promptId, photoUrl, timezone)
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['streak-entries'] })
+      // Mirrors the query key in use-entries.ts.
+      queryClient.invalidateQueries({ queryKey: ['streak', 'entries', userId] })
     },
   })
 }

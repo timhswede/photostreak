@@ -16,7 +16,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { login, type AuthState } from "@/app/actions/auth";
+import { login, type AuthState } from "@/lib/auth/actions";
 
 export function LoginForm({
   className,

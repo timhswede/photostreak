@@ -13,5 +13,5 @@ export const requireUser = cache(async () => {
     redirect("/login");
   }
 
-  return { user };
+  return user;
 });

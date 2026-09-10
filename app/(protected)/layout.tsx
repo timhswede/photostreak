@@ -1,5 +1,5 @@
 import { Providers } from "@/components/providers";
-import { requireUser } from "@/lib/session";
+import { requireUser } from "@/lib/auth/session";
 
 export default async function ProtectedLayout({
   children,

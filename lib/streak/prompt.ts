@@ -22,7 +22,9 @@ function mulberry32(seed: number) {
 }
 
 // Grab the prompt for the day.
-export function getPrompt(localDate: string, prompts: Prompts[]): Prompts {
+export function getPrompt(localDate: string, prompts: Prompts[]): Prompts | null {
+  if (prompts.length === 0) return null;
+
   const seed = hashString(localDate);
   const rand = mulberry32(seed)();
   const index = Math.floor(rand * prompts.length);

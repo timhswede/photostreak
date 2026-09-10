@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useStreakEntries } from "@/lib/hooks/use-streak-entries";
-import { useCreateStreakEntry } from "@/lib/hooks/use-create-streak-entry";
+import { useEntries } from "@/lib/streak/hooks/use-entries";
+import { useCreateEntry } from "@/lib/streak/hooks/use-create-entry";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { calculateStreak } from "@/lib/streak";
+import { calculateStreak } from "@/lib/streak/calculate";
 import {
   Card,
   CardContent,
@@ -14,8 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { uploadPhoto } from "@/lib/upload-photo";
-import { useTodaysPrompt } from "@/lib/hooks/use-todays-prompt";
+import { useTodaysPrompt } from "@/lib/streak/hooks/use-todays-prompt";
 
 export function StreakEntry({ userId }: { userId: string }) {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -25,36 +24,16 @@ export function StreakEntry({ userId }: { userId: string }) {
     error: promptError,
   } = useTodaysPrompt(timezone);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
 
-  const entries = useStreakEntries(userId);
-  const createEntry = useCreateStreakEntry();
+  const entries = useEntries(userId);
+  const createEntry = useCreateEntry(userId, timezone);
   const streak = calculateStreak(entries.data ?? [], timezone);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setUploadError(null);
-
     if (!todaysPrompt || !photoFile) return;
 
-    setUploading(true);
-    try {
-      const photoUrl = await uploadPhoto(photoFile, userId);
-      if (photoUrl.trim()) {
-        createEntry.mutate({
-          promptId: todaysPrompt.id,
-          photoUrl: photoUrl.trim(),
-          timezone,
-        });
-      }
-    } catch (error) {
-      setUploadError(
-        error instanceof Error ? error.message : "Photo upload failed",
-      );
-    } finally {
-      setUploading(false);
-    }
+    createEntry.mutate({ file: photoFile, promptId: todaysPrompt.id });
   }
 
   return (
@@ -110,25 +89,11 @@ export function StreakEntry({ userId }: { userId: string }) {
               </Field>
               <Button
                 type="submit"
-                disabled={
-                  createEntry.isPending ||
-                  uploading ||
-                  !photoFile ||
-                  !todaysPrompt
-                }
+                disabled={createEntry.isPending || !photoFile || !todaysPrompt}
               >
-                {uploading
-                  ? "Uploading…"
-                  : createEntry.isPending
-                    ? "Saving…"
-                    : "Create entry"}
+                {createEntry.isPending ? "Saving…" : "Create entry"}
               </Button>
 
-              {uploadError ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {uploadError}
-                </p>
-              ) : null}
               {createEntry.isError ? (
                 <p role="alert" className="text-sm text-destructive">
                   {createEntry.error.message}
@@ -178,10 +143,10 @@ export function StreakEntry({ userId }: { userId: string }) {
                 <div>
                   <img
                     src={entry.photo_url}
-                    alt={`Streak photo from ${entry.entry_date}`}
+                    alt={`Streak photo from ${entry.created_at}`}
                     className="h-24 w-24 rounded-md object-cover"
                   />
-                  <p className="font-medium">{entry.entry_date}</p>
+                  <p className="font-medium">{entry.created_at}</p>
                   <p className="text-xs text-muted-foreground">
                     prompt: {entry.prompt_id ?? "—"}
                   </p>

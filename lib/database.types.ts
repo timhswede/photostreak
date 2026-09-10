@@ -84,7 +84,6 @@ export type Database = {
       streak_entries: {
         Row: {
           created_at: string
-          entry_date: string
           id: string
           photo_url: string
           prompt_id: string | null
@@ -92,7 +91,6 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          entry_date: string
           id?: string
           photo_url: string
           prompt_id?: string | null
@@ -100,7 +98,6 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          entry_date?: string
           id?: string
           photo_url?: string
           prompt_id?: string | null
