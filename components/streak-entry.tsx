@@ -5,7 +5,7 @@ import { useEntries } from "@/lib/streak/hooks/use-entries";
 import { useCreateEntry } from "@/lib/streak/hooks/use-create-entry";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { calculateStreak } from "@/lib/streak/calculate";
+import { calculateStreak } from "@/lib/streak/calculate-streak";
 import {
   Card,
   CardContent,

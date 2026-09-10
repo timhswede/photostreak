@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createEntry } from '@/lib/streak/actions/create-entry'
-import { uploadPhoto } from '@/lib/streak/photo'
+import { uploadPhoto } from '@/lib/streak/upload-photo'
 
 export function useCreateEntry(userId: string, timezone: string) {
   const queryClient = useQueryClient()
