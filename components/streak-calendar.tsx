@@ -15,7 +15,7 @@ export function StreakCalendar({
   entries: StreakCalendarEntry[]
   timezone: string
 }) {
-  const completedDays = useMemo(() => {
+  const { completedDays, oldestMonth } = useMemo(() => {
     const days = new Set<string>()
 
     for (const entry of entries) {
@@ -25,7 +25,14 @@ export function StreakCalendar({
       if (day) days.add(day)
     }
 
-    return [...days].sort().map((day) => DateTime.fromISO(day).toJSDate())
+    const sortedDays = [...days].sort()
+
+    return {
+      completedDays: sortedDays.map((day) => DateTime.fromISO(day).toJSDate()),
+      oldestMonth: sortedDays[0]
+        ? DateTime.fromISO(sortedDays[0]).startOf("month").toJSDate()
+        : new Date(),
+    }
   }, [entries, timezone])
 
   return (
@@ -34,6 +41,8 @@ export function StreakCalendar({
       onSelect={() => {
       }}
       modifiers={{ completed: completedDays }}
+      startMonth={oldestMonth}
+      endMonth={new Date()}
       modifiersClassNames={{
         completed: "bg-primary text-primary-foreground",
       }}
