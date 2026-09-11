@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { useTodaysPrompt } from "@/lib/streak/hooks/use-todays-prompt";
+import { ImageUp , X } from "lucide-react";
 
 export function StreakEntry({ userId }: { userId: string }) {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -34,16 +35,30 @@ export function StreakEntry({ userId }: { userId: string }) {
     isLoading: isPromptLoading,
     error: promptError,
   } = useTodaysPrompt(timezone);
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photo, setPhoto] = useState<{ file: File; previewUrl: string } | null>(
+    null,
+  );
   const [isUploadOpen, setIsUploadOpen] = useState(false);
 
   const entries = useEntries(userId);
   const createEntry = useCreateEntry(userId, timezone);
   const streak = calculateStreak(entries.data ?? [], timezone);
 
+  // One mutation backs both buttons, so derive which one started it.
+  const pendingPromptId = createEntry.variables?.promptId;
+  const isSavingWithPrompt =
+    createEntry.isPending && typeof pendingPromptId === "string";
+  const isSavingWithoutPrompt =
+    createEntry.isPending && pendingPromptId === null;
+
+  function clearPhoto() {
+    if (photo) URL.revokeObjectURL(photo.previewUrl);
+    setPhoto(null);
+  }
+
   function resetUpload() {
     setIsUploadOpen(false);
-    setPhotoFile(null);
+    clearPhoto();
     createEntry.reset();
   }
 
@@ -55,12 +70,32 @@ export function StreakEntry({ userId }: { userId: string }) {
     setIsUploadOpen(true);
   }
 
+  function selectFile(file: File | null) {
+    if (photo) URL.revokeObjectURL(photo.previewUrl);
+    setPhoto(file ? { file, previewUrl: URL.createObjectURL(file) } : null);
+  }
+
+  function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] ?? null;
+    // Clear the input so picking the same file again still fires `change`.
+    event.target.value = "";
+    selectFile(file);
+  }
+
+  function handleDrop(event: React.DragEvent<HTMLLabelElement>) {
+    // Without preventDefault the browser navigates to the dropped file.
+    event.preventDefault();
+
+    const file = event.dataTransfer.files?.[0];
+    if (file && file.type.startsWith("image/")) selectFile(file);
+  }
+
   function handleSubmitWithPrompt(event: React.MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
-    if (!todaysPrompt || !photoFile) return;
+    if (!todaysPrompt || !photo) return;
 
     createEntry.mutate(
-      { file: photoFile, promptId: todaysPrompt.id },
+      { file: photo.file, promptId: todaysPrompt.id },
       { onSuccess: resetUpload },
     );
   }
@@ -69,10 +104,10 @@ export function StreakEntry({ userId }: { userId: string }) {
     event: React.MouseEvent<HTMLButtonElement>,
   ) {
     event.preventDefault();
-    if (!photoFile) return;
+    if (!photo) return;
 
     createEntry.mutate(
-      { file: photoFile, promptId: null },
+      { file: photo.file, promptId: null },
       { onSuccess: resetUpload },
     );
   }
@@ -91,14 +126,18 @@ export function StreakEntry({ userId }: { userId: string }) {
               <DialogTrigger render={<Button />}>
                 Upload today&apos;s photo
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent >
                 <DialogHeader>
                   <DialogTitle>Upload today&apos;s photo</DialogTitle>
                   <DialogDescription>
                     Log today&apos;s photo against today&apos;s prompt.
                   </DialogDescription>
                 </DialogHeader>
-                <div className="flex flex-col gap-6">
+                <div
+                  className="flex flex-col gap-6"
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => event.preventDefault()}
+                >
                   <FieldGroup>
                     <Field>
                       <FieldLabel>Today&apos;s prompt</FieldLabel>
@@ -134,10 +173,44 @@ export function StreakEntry({ userId }: { userId: string }) {
                         id="photo"
                         type="file"
                         accept="image/*"
-                        onChange={(e) =>
-                          setPhotoFile(e.target.files?.[0] ?? null)
-                        }
+                        className="peer sr-only"
+                        onChange={handlePhotoChange}
                       />
+                      {photo ? (
+                        <div className="relative overflow-hidden rounded-lg border">
+                          {/* Blob URL: next/image can't optimise it, so a plain img is correct here. */}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={photo.previewUrl}
+                            alt="Selected streak photo preview"
+                            className="h-56 w-full object-cover"
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon-sm"
+                            className="absolute top-2 right-2 opacity-50"
+                            onClick={clearPhoto}
+                          >
+                            <X className="color-white"/>
+                            <span className="sr-only">Remove photo</span>
+                          </Button>
+                        </div>
+                      ) : (
+                        <label
+                          htmlFor="photo"
+                          onDragOver={(event) => event.preventDefault()}
+                          onDrop={handleDrop}
+                          className="flex h-56 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-input p-6 text-center transition-colors peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 hover:bg-muted/30"
+                        >
+                          <div className="p-3">
+                            <ImageUp className="size-6" />
+                          </div>
+                          <p className="text-sm font-medium">
+                            Drag your photo here, or click to browse
+                          </p>
+                        </label>
+                      )}
                     </Field>
                   </FieldGroup>
 
@@ -152,20 +225,22 @@ export function StreakEntry({ userId }: { userId: string }) {
                       type="button"
                       variant="outline"
                       onClick={handleSubmitWithoutPrompt}
-                      disabled={
-                        createEntry.isPending || !photoFile
-                      }
+                      disabled={createEntry.isPending || !photo}
                     >
-                      {createEntry.isPending ? "Saving…" : "Upload without prompt"}
+                      {isSavingWithoutPrompt
+                        ? "Saving…"
+                        : "Upload without prompt"}
                     </Button>
                     <Button
                       type="button"
                       onClick={handleSubmitWithPrompt}
                       disabled={
-                        createEntry.isPending || !photoFile || !todaysPrompt
+                        createEntry.isPending || !photo || !todaysPrompt
                       }
                     >
-                      {createEntry.isPending ? "Saving…" : "Upload today's photo"}
+                      {isSavingWithPrompt
+                        ? "Saving…"
+                        : "Upload today's photo"}
                     </Button>
                   </DialogFooter>
                 </div>
