@@ -1,8 +1,8 @@
 import { Navbar } from "@/components/navbar";
 import { requireUser } from "@/lib/auth/session";
-import { StreakUpload } from "@/components/streak-upload";
-import { StreakEntries } from "@/components/streak-entries";
-import { StreakCalendar } from "@/components/streak-calendar";
+import { StreakUpload } from "@/components/streak/streak-upload";
+import { StreakEntries } from "@/components/streak/streak-entries";
+import { StreakCalendar } from "@/components/streak/streak-calendar";
 
 export default async function HomePage() {
   const user = await requireUser();
