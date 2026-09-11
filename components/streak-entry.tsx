@@ -8,11 +8,22 @@ import { Input } from "@/components/ui/input";
 import { calculateStreak } from "@/lib/streak/calculate-streak";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { useTodaysPrompt } from "@/lib/streak/hooks/use-todays-prompt";
 
@@ -24,16 +35,46 @@ export function StreakEntry({ userId }: { userId: string }) {
     error: promptError,
   } = useTodaysPrompt(timezone);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
 
   const entries = useEntries(userId);
   const createEntry = useCreateEntry(userId, timezone);
   const streak = calculateStreak(entries.data ?? [], timezone);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function resetUpload() {
+    setIsUploadOpen(false);
+    setPhotoFile(null);
+    createEntry.reset();
+  }
+
+  function handleUploadOpenChange(open: boolean) {
+    if (!open) {
+      resetUpload();
+      return;
+    }
+    setIsUploadOpen(true);
+  }
+
+  function handleSubmitWithPrompt(event: React.MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     if (!todaysPrompt || !photoFile) return;
 
-    createEntry.mutate({ file: photoFile, promptId: todaysPrompt.id });
+    createEntry.mutate(
+      { file: photoFile, promptId: todaysPrompt.id },
+      { onSuccess: resetUpload },
+    );
+  }
+
+  function handleSubmitWithoutPrompt(
+    event: React.MouseEvent<HTMLButtonElement>,
+  ) {
+    event.preventDefault();
+    if (!photoFile) return;
+
+    createEntry.mutate(
+      { file: photoFile, promptId: null },
+      { onSuccess: resetUpload },
+    );
   }
 
   return (
@@ -45,68 +86,93 @@ export function StreakEntry({ userId }: { userId: string }) {
           <CardDescription>
             Current streak: {streak} day{streak === 1 ? "" : "s"}
           </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-            <FieldGroup>
-              <Field>
-                <FieldLabel>Today&apos;s prompt</FieldLabel>
-                {isPromptLoading ? (
-                  <p className="text-sm text-muted-foreground">
-                    Loading today&apos;s prompt…
-                  </p>
-                ) : promptError ? (
-                  <p role="alert" className="text-sm text-destructive">
-                    Failed to load today&apos;s prompt: {promptError.message}
-                  </p>
-                ) : todaysPrompt ? (
-                  <div className="rounded-md border bg-muted/30 p-3">
-                    <p className="text-sm font-medium">
-                      {todaysPrompt.prompt_text}
-                    </p>
-                    {todaysPrompt.prompt_description ? (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {todaysPrompt.prompt_description}
-                      </p>
-                    ) : null}
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    No prompt available for today.
-                  </p>
-                )}
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="photo">Photo</FieldLabel>
-                <Input
-                  id="photo"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    setPhotoFile(e.target.files?.[0] ?? null)
-                  }
-                />
-              </Field>
-              <Button
-                type="submit"
-                disabled={createEntry.isPending || !photoFile || !todaysPrompt}
-              >
-                {createEntry.isPending ? "Saving…" : "Create entry"}
-              </Button>
+          <CardAction>
+            <Dialog open={isUploadOpen} onOpenChange={handleUploadOpenChange}>
+              <DialogTrigger render={<Button />}>
+                Upload today&apos;s photo
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Upload today&apos;s photo</DialogTitle>
+                  <DialogDescription>
+                    Log today&apos;s photo against today&apos;s prompt.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="flex flex-col gap-6">
+                  <FieldGroup>
+                    <Field>
+                      <FieldLabel>Today&apos;s prompt</FieldLabel>
+                      {isPromptLoading ? (
+                        <p className="text-sm text-muted-foreground">
+                          Loading today&apos;s prompt…
+                        </p>
+                      ) : promptError ? (
+                        <p role="alert" className="text-sm text-destructive">
+                          Failed to load today&apos;s prompt:{" "}
+                          {promptError.message}
+                        </p>
+                      ) : todaysPrompt ? (
+                        <div className="rounded-md border bg-muted/30 p-3">
+                          <p className="text-sm font-medium">
+                            {todaysPrompt.prompt_text}
+                          </p>
+                          {todaysPrompt.prompt_description ? (
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {todaysPrompt.prompt_description}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">
+                          No prompt available for today.
+                        </p>
+                      )}
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="photo">Photo</FieldLabel>
+                      <Input
+                        id="photo"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) =>
+                          setPhotoFile(e.target.files?.[0] ?? null)
+                        }
+                      />
+                    </Field>
+                  </FieldGroup>
 
-              {createEntry.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {createEntry.error.message}
-                </p>
-              ) : null}
-              {createEntry.isSuccess ? (
-                <p role="status" className="text-sm text-emerald-600">
-                  Entry created!
-                </p>
-              ) : null}
-            </FieldGroup>
-          </form>
-        </CardContent>
+                  {createEntry.isError ? (
+                    <p role="alert" className="text-sm text-destructive">
+                      {createEntry.error.message}
+                    </p>
+                  ) : null}
+
+                  <DialogFooter className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleSubmitWithoutPrompt}
+                      disabled={
+                        createEntry.isPending || !photoFile
+                      }
+                    >
+                      {createEntry.isPending ? "Saving…" : "Upload without prompt"}
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={handleSubmitWithPrompt}
+                      disabled={
+                        createEntry.isPending || !photoFile || !todaysPrompt
+                      }
+                    >
+                      {createEntry.isPending ? "Saving…" : "Upload today's photo"}
+                    </Button>
+                  </DialogFooter>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </CardAction>
+        </CardHeader>
       </Card>
 
       <Card>

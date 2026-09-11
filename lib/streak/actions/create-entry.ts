@@ -2,7 +2,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { DateTime } from 'luxon'
 
-export async function createEntry(promptId: string, photoUrl: string, timezone: string) {
+export async function createEntry(promptId: string | null, photoUrl: string, timezone: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Not authenticated')
