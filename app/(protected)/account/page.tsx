@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { StreakCalendar } from "@/components/streak/streak-calendar";
 
 export default async function AccountPage() {
   const user = await requireUser();
@@ -40,6 +41,7 @@ export default async function AccountPage() {
               </form>
             </CardContent>
           </Card>
+            <StreakCalendar userId={user.id} />
         </div>
       </div>
     </>
