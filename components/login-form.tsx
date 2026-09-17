@@ -10,11 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { login, type AuthState } from "@/lib/auth/actions";
 
@@ -76,11 +72,7 @@ export function LoginForm({
               ) : null}
 
               <Field>
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={pending}
-                >
+                <Button type="submit" className="w-full" disabled={pending}>
                   {pending ? "Signing in…" : "Login"}
                 </Button>
               </Field>

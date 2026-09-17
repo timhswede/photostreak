@@ -1,6 +1,6 @@
-import type { Database } from '@/lib/database.types'
+import type { Database } from "@/lib/database.types";
 
-type Prompts = Database['public']['Tables']['prompts']['Row']
+type Prompts = Database["public"]["Tables"]["prompts"]["Row"];
 
 function hashString(str: string): number {
   let hash = 0;
@@ -22,7 +22,10 @@ function mulberry32(seed: number) {
 }
 
 // Grab the prompt for the day.
-export function getPrompt(localDate: string, prompts: Prompts[]): Prompts | null {
+export function getPrompt(
+  localDate: string,
+  prompts: Prompts[],
+): Prompts | null {
   if (prompts.length === 0) return null;
 
   const seed = hashString(localDate);

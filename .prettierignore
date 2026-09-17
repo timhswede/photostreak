@@ -1,0 +1,6 @@
+# Machine-written files — formatting these gets undone by their generators.
+.next
+next-env.d.ts
+lib/database.types.ts
+pnpm-lock.yaml
+supabase/.temp

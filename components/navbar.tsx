@@ -10,11 +10,7 @@ export function Navbar() {
   return (
     <nav className="top-0 z-100 w-full flex items-center justify-center gap-6 p-4 border-b">
       {links.map(({ href, label }) => (
-        <Link
-          key={href}
-          href={href}
-          className="text-sm hover:underline"
-        >
+        <Link key={href} href={href} className="text-sm hover:underline">
           {label}
         </Link>
       ))}

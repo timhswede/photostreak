@@ -6,7 +6,6 @@ import { useCreateEntry } from "@/lib/streak/hooks/use-create-entry";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { calculateStreak } from "@/lib/streak/calculate-streak";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { useTodaysPrompt } from "@/lib/streak/hooks/use-todays-prompt";
 import { ImageUp, X } from "lucide-react";
 
@@ -93,9 +92,8 @@ export function StreakUpload({ userId }: { userId: string }) {
         </p>
       </div>
 
-      <FieldGroup>
-        <Field>
-          <FieldLabel>Today&apos;s prompt</FieldLabel>
+      <div className="flex w-full flex-col gap-7">
+        <div className="flex w-full flex-col gap-3">
           {isPromptLoading ? (
             <p className="text-sm text-muted-foreground">
               Loading today&apos;s prompt…
@@ -106,6 +104,9 @@ export function StreakUpload({ userId }: { userId: string }) {
             </p>
           ) : todaysPrompt ? (
             <div className="rounded-md border bg-muted/30 p-3">
+              <p className="text-sm leading-none font-medium">
+                Today&apos;s prompt
+              </p>
               <p className="text-sm font-medium">{todaysPrompt.prompt_text}</p>
               {todaysPrompt.prompt_description ? (
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -118,9 +119,9 @@ export function StreakUpload({ userId }: { userId: string }) {
               No prompt available for today.
             </p>
           )}
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="photo">Photo</FieldLabel>
+        </div>
+        <div className="flex w-full flex-col gap-3">
+          <p className="text-sm leading-none font-medium">Photo</p>
           <Input
             id="photo"
             type="file"
@@ -161,8 +162,8 @@ export function StreakUpload({ userId }: { userId: string }) {
               </p>
             </label>
           )}
-        </Field>
-      </FieldGroup>
+        </div>
+      </div>
 
       {createEntry.isError ? (
         <p role="alert" className="text-sm text-destructive">

@@ -22,9 +22,7 @@ export default async function AccountPage() {
           <Card>
             <CardHeader>
               <CardTitle>Your account</CardTitle>
-              <CardDescription>
-                You are signed in.
-              </CardDescription>
+              <CardDescription>You are signed in.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-6">
               <dl className="grid gap-1 text-sm">
@@ -41,7 +39,7 @@ export default async function AccountPage() {
               </form>
             </CardContent>
           </Card>
-            <StreakCalendar userId={user.id} />
+          <StreakCalendar userId={user.id} />
         </div>
       </div>
     </>
