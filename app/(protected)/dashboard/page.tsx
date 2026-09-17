@@ -10,7 +10,7 @@ export default async function HomePage() {
   return (
     <>
       <Navbar />
-      <main className="mx-auto flex min-h-svh w-full max-w-3xl flex-col gap-8 p-6 pt-24 md:p-10">
+      <main className="mx-auto flex min-h-svh w-full max-w-xl flex-col gap-8 p-6 pt-24 md:p-10">
         <StreakUpload userId={user.id} />
         <StreakEntries userId={user.id} />
         <StreakCalendar userId={user.id} />

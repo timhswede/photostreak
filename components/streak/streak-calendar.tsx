@@ -1,68 +1,104 @@
-"use client"
+"use client";
 
-import { useMemo } from "react"
-import { DateTime } from "luxon"
-import { useEntries } from "@/lib/streak/hooks/use-entries"
-import { Calendar } from "@/components/ui/calendar"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { useMemo } from "react";
+import { DateTime } from "luxon";
+import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
+import { useEntries } from "@/lib/streak/hooks/use-entries";
+import { cn } from "@/lib/utils";
 
-export function StreakCalendar({ userId }: { userId: string }) {
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  const entries = useEntries(userId)
+const TODAY = DateTime.now().toISODate()!;
 
-  const { completedDays, oldestMonth } = useMemo(() => {
-    const days = new Set<string>()
+function toLocalDay(createdAt: string, timezone: string): string {
+  return DateTime.fromISO(createdAt, { zone: "utc" })
+    .setZone(timezone)
+    .toISODate()!;
+}
 
-    for (const entry of entries.data ?? []) {
-      const day = DateTime.fromISO(entry.created_at, { zone: "utc" })
-        .setZone(timezone)
-        .toISODate()
-      if (day) days.add(day)
-    }
+function dayKey(date: Date): string {
+  return DateTime.fromJSDate(date).toISODate()!;
+}
 
-    const sortedDays = [...days].sort()
+export function StreakCalendar({
+  userId,
+  onDayClick,
+}: {
+  userId: string;
+  onDayClick?: (date: string) => void;
+}) {
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const entries = useEntries(userId);
+
+  const { postedDays, oldestDay } = useMemo(() => {
+    const days = [
+      ...new Set(
+        (entries.data ?? []).map((entry) =>
+          toLocalDay(entry.created_at, timezone),
+        ),
+      ),
+    ].sort();
+
+    const oldest = days[0] ?? TODAY;
 
     return {
-      completedDays: sortedDays.map((day) => DateTime.fromISO(day).toJSDate()),
-      oldestMonth: sortedDays[0]
-        ? DateTime.fromISO(sortedDays[0]).startOf("month").toJSDate()
-        : new Date(),
-    }
-  }, [entries.data, timezone])
+      postedDays: days.map((day) => DateTime.fromISO(day).toJSDate()),
+      oldestDay: oldest < TODAY ? oldest : TODAY,
+    };
+  }, [entries.data, timezone]);
+
+  if (entries.isLoading) {
+    return <p className="text-sm text-muted-foreground">Loading calendar…</p>;
+  }
+
+  if (entries.isError) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        Failed to load calendar: {entries.error.message}
+      </p>
+    );
+  }
+
+  const today = DateTime.fromISO(TODAY).toJSDate();
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Your streak calendar</CardTitle>
-        <CardDescription></CardDescription>
-      </CardHeader>
-      <CardContent>
-        {entries.isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading calendar…</p>
-        ) : entries.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            Failed to load calendar: {entries.error.message}
-          </p>
-        ) : (
-          <Calendar
-            mode="single"
-            onSelect={() => {}}
-            modifiers={{ completed: completedDays }}
-            startMonth={oldestMonth}
-            endMonth={new Date()}
-            modifiersClassNames={{
-              completed: "bg-primary text-primary-foreground",
-            }}
-            className="rounded-md border shadow-sm p-3"
-          />
-        )}
-      </CardContent>
-    </Card>
-  )
+    <Calendar
+      defaultMonth={today}
+      startMonth={DateTime.fromISO(oldestDay).toJSDate()}
+      endMonth={today}
+      showOutsideDays={false}
+      disabled={{ after: today }}
+      modifiers={{ posted: postedDays }}
+      onDayClick={(day, modifiers) => {
+        if (modifiers.posted) onDayClick?.(dayKey(day));
+      }}
+      components={{
+        DayButton: ({ day, modifiers, children, ...props }) => {
+          if (!modifiers.posted) {
+            return (
+              <span
+                className={cn(
+                  "flex aspect-square w-full items-center justify-center rounded-[10px] text-[13px] tabular-nums select-none",
+                  modifiers.today
+                    ? "text-[#FF5028] ring-1 ring-[#FF5028]"
+                    : "text-[#8B8880]",
+                )}
+              >
+                {children}
+              </span>
+            );
+          }
+
+          return (
+            <CalendarDayButton
+              day={day}
+              modifiers={modifiers}
+              {...props}
+              className="aspect-square w-full cursor-pointer rounded-[10px] bg-[#FF5028] text-[13px] font-medium text-white tabular-nums transition-colors hover:bg-[#FF5028]/90 focus-visible:ring-2 focus-visible:ring-[#FF5028]/50"
+            >
+              {children}
+            </CalendarDayButton>
+          );
+        },
+      }}
+    />
+  );
 }
