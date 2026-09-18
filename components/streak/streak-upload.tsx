@@ -103,13 +103,13 @@ export function StreakUpload({ userId }: { userId: string }) {
               Failed to load today&apos;s prompt: {promptError.message}
             </p>
           ) : todaysPrompt ? (
-            <div className="rounded-md border bg-muted/30 p-3">
-              <p className="text-sm leading-none font-medium">
-                Today&apos;s prompt
+            <div className="rounded-md border bg-muted/30 px-4 py-6">
+              <p className="pb-3 text-xs leading-none font-medium text-muted-foreground">
+                TODAY&apos;S PROMPT
               </p>
-              <p className="text-sm font-medium">{todaysPrompt.prompt_text}</p>
+              <p className="pb-3 text-[1.5rem] font-bold">{todaysPrompt.prompt_text}</p>
               {todaysPrompt.prompt_description ? (
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="text-[.85rem] text-muted-foreground">
                   {todaysPrompt.prompt_description}
                 </p>
               ) : null}
@@ -134,7 +134,7 @@ export function StreakUpload({ userId }: { userId: string }) {
               <img
                 src={photo.previewUrl}
                 alt="Selected streak photo preview"
-                className="h-56 w-full object-cover"
+                className="h-full w-full object-cover"
               />
               <Button
                 type="button"
@@ -152,7 +152,7 @@ export function StreakUpload({ userId }: { userId: string }) {
               htmlFor="photo"
               onDragOver={(event) => event.preventDefault()}
               onDrop={handleDrop}
-              className="flex h-56 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-input p-6 text-center transition-colors peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 hover:bg-muted/30"
+              className="flex h-[50vh] cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-input p-6 text-center transition-colors peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 hover:bg-muted/30"
             >
               <div className="p-3">
                 <ImageUp className="size-6" />
