@@ -40,7 +40,7 @@ export default async function AccountPage() {
               </form>
             </CardContent>
           </Card>
-          <StreakGrid userId={user.id} />
+          <StreakGrid userId={user.id} userName={user.email} />
           <StreakCalendar userId={user.id} />
         </div>
       </div>
