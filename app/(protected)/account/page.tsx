@@ -1,49 +1,33 @@
 import { Navbar } from "@/components/navbar";
-import { requireUser } from "@/lib/auth/session";
-import { logout } from "@/lib/auth/actions";
-import { LogoutButton } from "@/components/logout-button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { StreakCalendar } from "@/components/streak/streak-calendar";
+import { ProfileHeader } from "@/components/profile/profile-header";
+import { ProfileStats } from "@/components/profile/profile-stats";
+import { StreakCalendarWeek } from "@/components/streak/streak-calendar-week";
 import { StreakGrid } from "@/components/streak/streak-grid";
+import { requireUser } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function AccountPage() {
   const user = await requireUser();
+  const supabase = await createClient();
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("username")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const email = user.email ?? "";
+  const username = profile?.username ?? email;
 
   return (
     <>
       <Navbar />
-      <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-        <div className="w-full max-w-sm">
-          <Card>
-            <CardHeader>
-              <CardTitle>Your account</CardTitle>
-              <CardDescription>You are signed in.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-6">
-              <dl className="grid gap-1 text-sm">
-                <dt className="text-muted-foreground">Email</dt>
-                <dd className="font-medium">{user.email}</dd>
-                <dt className="mt-3 text-muted-foreground">User ID</dt>
-                <dd className="break-all font-mono text-xs text-muted-foreground">
-                  {user.id}
-                </dd>
-              </dl>
-
-              <form action={logout}>
-                <LogoutButton />
-              </form>
-            </CardContent>
-          </Card>
-          <StreakGrid userId={user.id} userName={user.email} />
-          <StreakCalendar userId={user.id} />
-        </div>
-      </div>
+      <main className="mx-auto flex w-screen max-w-xl flex-col gap-8 px-4 pt-12 pb-16">
+        <ProfileHeader userId={user.id} username={username} />
+        <ProfileStats userId={user.id} />
+        <StreakCalendarWeek userId={user.id} />
+        <StreakGrid userId={user.id} userName={username} />
+      </main>
     </>
   );
 }

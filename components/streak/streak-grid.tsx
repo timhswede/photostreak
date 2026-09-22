@@ -134,7 +134,7 @@ export function StreakGrid({
                       ) : null}
                       {prompt ? (
                         <div className="flex flex-col gap-1">
-                          <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
+                          <p className="text-[0.65rem] tracking-wider text-muted-foreground uppercase">
                             Prompt
                           </p>
                           <p className="text-sm font-medium">
