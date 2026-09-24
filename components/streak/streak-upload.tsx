@@ -11,11 +11,7 @@ import { ImageUp, X } from "lucide-react";
 
 export function StreakUpload({ userId }: { userId: string }) {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const {
-    prompt: todaysPrompt,
-    isLoading: isPromptLoading,
-    error: promptError,
-  } = useTodaysPrompt(timezone);
+  const { prompt: todaysPrompt } = useTodaysPrompt(timezone);
   const [photo, setPhoto] = useState<{ file: File; previewUrl: string } | null>(
     null,
   );
@@ -93,33 +89,6 @@ export function StreakUpload({ userId }: { userId: string }) {
       </div>
 
       <div className="flex w-full flex-col gap-7">
-        <div className="flex w-full flex-col gap-3">
-          {isPromptLoading ? (
-            <p className="text-sm text-muted-foreground">
-              Loading today&apos;s prompt…
-            </p>
-          ) : promptError ? (
-            <p role="alert" className="text-sm text-destructive">
-              Failed to load today&apos;s prompt: {promptError.message}
-            </p>
-          ) : todaysPrompt ? (
-            <div className="rounded-md border bg-muted/30 px-4 py-6">
-              <p className="pb-3 text-xs leading-none font-medium text-muted-foreground">
-                TODAY&apos;S PROMPT
-              </p>
-              <p className="pb-3 text-[1.5rem] font-bold">{todaysPrompt.prompt_text}</p>
-              {todaysPrompt.prompt_description ? (
-                <p className="text-[.85rem] text-muted-foreground">
-                  {todaysPrompt.prompt_description}
-                </p>
-              ) : null}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              No prompt available for today.
-            </p>
-          )}
-        </div>
         <div className="flex w-full flex-col gap-3">
           <p className="text-sm leading-none font-medium">Photo</p>
           <Input

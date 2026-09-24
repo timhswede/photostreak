@@ -113,7 +113,7 @@ export function StreakCalendar({
               day={day}
               modifiers={modifiers}
               {...props}
-              className="aspect-square w-full cursor-pointer rounded-[0.65rem] bg-[#FF5028] text-[0.81rem] font-medium text-white tabular-nums transition-colors hover:bg-[#FF5028]/90 focus-visible:ring-2 focus-visible:ring-[#FF5028]/50"
+              className="aspect-square w-full cursor-pointer rounded-[10rem] bg-[#FF5028] text-[0.8rem] font-medium text-white tabular-nums transition-colors hover:bg-[#FF5028]/90 focus-visible:ring-2 focus-visible:ring-[#FF5028]/50"
             >
               {children}
             </CalendarDayButton>

@@ -48,35 +48,17 @@ export function StreakCalendarWeek({ userId }: { userId: string }) {
 
   return (
     <div className="mx-auto w-full overflow-hidden">
-    <div className="flex items-center justify-between pb-5">
-      <p className="text-[0.65rem] font-medium tracking-widest text-[#8B8880] uppercase">
-        Activity
-      </p>
-      <div className="flex items-center gap-2.5">
-        <span className="flex items-center gap-1 text-[0.56rem] text-[#8B8880]">
-          <span className="h-2 w-2 rounded-[0.2rem] bg-[#FF5028]" />
-          Posted
-        </span>
-        <span className="flex items-center gap-1 text-[0.56rem] text-[#8B8880]">
-          <span className="h-2 w-2 rounded-[0.2rem] bg-[#E6E4DE]" />
-          Missed
-        </span>
-        <span className="flex items-center gap-1 text-[0.56rem] text-[#8B8880]">
-          <span className="h-2 w-2 rounded-[0.2rem] ring-1 ring-[#FF5028]/50" />
-          Today
-        </span>
-      </div>
-    </div>
-    <div className="mx-auto w-full border rounded-lg p-5">
-      <div className="grid grid-cols-7 gap-1">
+
+    <div className="mx-auto w-full border rounded-lg ">
+      <div className="grid grid-cols-7 gap-5 mx-5 my-5 px-5 py-2 rounded-lg">
         {week.map((day) => (
-          <div key={day.key} className="flex flex-col items-center gap-1.5">
+          <div key={day.key} className="flex flex-col items-center gap-3">
             <span className="text-[0.65rem] font-medium tracking-wider text-[#8B8880] uppercase">
               {day.weekday}
             </span>
             <span
               className={cn(
-                "flex aspect-square w-full items-center justify-center rounded-[0.65rem] text-[0.85rem] tabular-nums select-none",
+                "flex aspect-square w-full items-center justify-center rounded-[.85rem] text-[0.8rem] tabular-nums select-none",
                 day.posted
                   ? "bg-[#FF5028] font-medium text-white"
                   : day.today

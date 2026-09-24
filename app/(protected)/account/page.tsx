@@ -25,6 +25,25 @@ export default async function AccountPage() {
       <main className="mx-auto flex w-screen max-w-xl flex-col gap-8 px-4 pt-12 pb-16">
         <ProfileHeader userId={user.id} username={username} />
         <ProfileStats userId={user.id} />
+            <div className="flex items-center justify-between">
+              <p className="text-[0.65rem] font-medium tracking-widest text-[#8B8880] uppercase">
+                Activity
+              </p>
+              <div className="flex items-center gap-2.5">
+                <span className="flex items-center gap-1 text-[0.56rem] text-[#8B8880]">
+                  <span className="h-2 w-2 rounded-[0.2rem] bg-[#FF5028]" />
+                  Posted
+                </span>
+                <span className="flex items-center gap-1 text-[0.56rem] text-[#8B8880]">
+                  <span className="h-2 w-2 rounded-[0.2rem] bg-[#E6E4DE]" />
+                  Missed
+                </span>
+                <span className="flex items-center gap-1 text-[0.56rem] text-[#8B8880]">
+                  <span className="h-2 w-2 rounded-[0.2rem] ring-1 ring-[#FF5028]/50" />
+                  Today
+                </span>
+              </div>
+            </div>
         <StreakCalendarWeek userId={user.id} />
         <StreakGrid userId={user.id} userName={username} />
       </main>
