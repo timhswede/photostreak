@@ -17,7 +17,7 @@ export function StreakPrompt() {
           Failed to load today&apos;s prompt: {error.message}
         </p>
       ) : prompt ? (
-        <div className="rounded-md border bg-muted/30 px-4 py-6">
+        <div className="rounded-md border px-4 py-6">
           <p className="pb-3 text-xs leading-none font-medium text-muted-foreground">
             TODAY&apos;S PROMPT
           </p>

@@ -50,9 +50,9 @@ export function StreakCalendarWeek({ userId }: { userId: string }) {
     <div className="mx-auto w-full overflow-hidden">
 
     <div className="mx-auto w-full border rounded-lg ">
-      <div className="grid grid-cols-7 gap-5 mx-5 my-5 px-5 py-2 rounded-lg">
+      <div className="grid grid-cols-7 gap-5 mx-5 my-2.5 px-5 py-2 rounded-lg">
         {week.map((day) => (
-          <div key={day.key} className="flex flex-col items-center gap-3">
+          <div key={day.key} className="flex flex-col items-center gap-2">
             <span className="text-[0.65rem] font-medium tracking-wider text-[#8B8880] uppercase">
               {day.weekday}
             </span>

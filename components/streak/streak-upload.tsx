@@ -82,15 +82,15 @@ export function StreakUpload({ userId }: { userId: string }) {
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => event.preventDefault()}
     >
-      <div className="flex flex-col gap-1">
+      {/* <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">
           Current streak: {streak} day{streak === 1 ? "" : "s"}
         </p>
-      </div>
+      </div> */}
 
       <div className="flex w-full flex-col gap-7">
         <div className="flex w-full flex-col gap-3">
-          <p className="text-sm leading-none font-medium">Photo</p>
+          {/* <p className="text-sm leading-none font-medium">Photo</p> */}
           <Input
             id="photo"
             type="file"
@@ -140,10 +140,11 @@ export function StreakUpload({ userId }: { userId: string }) {
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <Button
           type="button"
           variant="outline"
+          className="sm:flex-1"
           onClick={handleSubmitWithoutPrompt}
           disabled={createEntry.isPending || !photo}
         >
@@ -151,6 +152,7 @@ export function StreakUpload({ userId }: { userId: string }) {
         </Button>
         <Button
           type="button"
+          className="sm:flex-1"
           onClick={handleSubmitWithPrompt}
           disabled={createEntry.isPending || !photo || !todaysPrompt}
         >

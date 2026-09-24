@@ -1,3 +1,4 @@
+import { Header } from "@/components/header";
 import { Navbar } from "@/components/navbar";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { ProfileStats } from "@/components/profile/profile-stats";
@@ -21,8 +22,8 @@ export default async function AccountPage() {
 
   return (
     <>
-      <Navbar />
-      <main className="mx-auto flex w-screen max-w-xl flex-col gap-8 px-4 pt-12 pb-16">
+      <Header />
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 p-6 md:p-10">
         <ProfileHeader userId={user.id} username={username} />
         <ProfileStats userId={user.id} />
             <div className="flex items-center justify-between">
@@ -47,6 +48,7 @@ export default async function AccountPage() {
         <StreakCalendarWeek userId={user.id} />
         <StreakGrid userId={user.id} userName={username} />
       </main>
+      <Navbar />
     </>
   );
 }

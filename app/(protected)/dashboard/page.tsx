@@ -1,3 +1,4 @@
+import { Header } from "@/components/header";
 import { Navbar } from "@/components/navbar";
 import { requireUser } from "@/lib/auth/session";
 import { StreakUpload } from "@/components/streak/streak-upload";
@@ -9,12 +10,13 @@ export default async function HomePage() {
 
   return (
     <>
-      <Navbar />
-      <main className="mx-auto flex min-h-svh w-full max-w-xl flex-col gap-8 p-6 pt-24 md:p-10">
-        <StreakPrompt/>
+      <Header />
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 p-6 md:p-10">
+        <StreakPrompt />
         <StreakUpload userId={user.id} />
         <StreakCalendarWeek userId={user.id} />
       </main>
+      <Navbar />
     </>
   );
 }
