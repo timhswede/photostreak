@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useEntries } from "@/lib/streak/hooks/use-entries";
 import { useCreateEntry } from "@/lib/streak/hooks/use-create-entry";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { calculateStreak } from "@/lib/streak/calculate-streak";
 import { useTodaysPrompt } from "@/lib/streak/hooks/use-todays-prompt";
 import { ImageUp, X } from "lucide-react";
 
@@ -16,15 +14,10 @@ export function StreakUpload({ userId }: { userId: string }) {
     null,
   );
 
-  const entries = useEntries(userId);
   const createEntry = useCreateEntry(userId, timezone);
-  const streak = calculateStreak(entries.data ?? [], timezone);
-
   const pendingPromptId = createEntry.variables?.promptId;
-  const isSavingWithPrompt =
-    createEntry.isPending && typeof pendingPromptId === "string";
-  const isSavingWithoutPrompt =
-    createEntry.isPending && pendingPromptId === null;
+  const isSavingWithPrompt = createEntry.isPending && typeof pendingPromptId === "string";
+  const isSavingWithoutPrompt = createEntry.isPending && pendingPromptId === null;
 
   function clearPhoto() {
     if (photo) URL.revokeObjectURL(photo.previewUrl);
@@ -82,15 +75,8 @@ export function StreakUpload({ userId }: { userId: string }) {
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => event.preventDefault()}
     >
-      {/* <div className="flex flex-col gap-1">
-        <p className="text-sm text-muted-foreground">
-          Current streak: {streak} day{streak === 1 ? "" : "s"}
-        </p>
-      </div> */}
-
       <div className="flex w-full flex-col gap-7">
         <div className="flex w-full flex-col gap-3">
-          {/* <p className="text-sm leading-none font-medium">Photo</p> */}
           <Input
             id="photo"
             type="file"
