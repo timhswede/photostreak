@@ -1,20 +1,40 @@
 "use client";
 
 import { useState } from "react";
+import { DateTime } from "luxon";
+import { useEntries } from "@/lib/streak/hooks/use-entries";
 import { useCreateEntry } from "@/lib/streak/hooks/use-create-entry";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toLocalDay } from "@/lib/streak/calculate-streak";
 import { useTodaysPrompt } from "@/lib/streak/hooks/use-todays-prompt";
 import { ImageUp, X } from "lucide-react";
 
 export function StreakUpload({ userId }: { userId: string }) {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const { prompt: todaysPrompt } = useTodaysPrompt(timezone);
-  const [photo, setPhoto] = useState<{ file: File; previewUrl: string } | null>(
-    null,
-  );
+  const [photo, setPhoto] = useState<{ file: File; previewUrl: string } | null>(null);
+  const [isTodaysPhotoHidden, setIsTodaysPhotoHidden] = useState(false);
 
+  const entries = useEntries(userId);
   const createEntry = useCreateEntry(userId, timezone);
+  const today = DateTime.now().setZone(timezone).toISODate();
+  const todaysEntry = entries.data?.find((entry) => toLocalDay(entry.created_at, timezone) === today);
+
+  const shownPhoto = photo
+    ? {
+        src: photo.previewUrl,
+        alt: "Selected streak photo preview",
+        dismissLabel: "Remove photo",
+      }
+    : todaysEntry && !isTodaysPhotoHidden
+      ? {
+          src: todaysEntry.photo_url,
+          alt: "Today's streak photo",
+          dismissLabel: "Hide today's photo",
+        }
+      : null;
+
   const pendingPromptId = createEntry.variables?.promptId;
   const isSavingWithPrompt = createEntry.isPending && typeof pendingPromptId === "string";
   const isSavingWithoutPrompt = createEntry.isPending && pendingPromptId === null;
@@ -24,8 +44,14 @@ export function StreakUpload({ userId }: { userId: string }) {
     setPhoto(null);
   }
 
+  function dismissPhoto() {
+    if (photo) clearPhoto();
+    else setIsTodaysPhotoHidden(true);
+  }
+
   function resetUpload() {
     clearPhoto();
+    setIsTodaysPhotoHidden(false);
     createEntry.reset();
   }
 
@@ -84,22 +110,29 @@ export function StreakUpload({ userId }: { userId: string }) {
             className="peer sr-only"
             onChange={handlePhotoChange}
           />
-          {photo ? (
+          {shownPhoto ? (
             <div className="relative overflow-hidden rounded-lg border">
-              <img
-                src={photo.previewUrl}
-                alt="Selected streak photo preview"
-                className="h-full w-full object-cover"
-              />
+              <label
+                htmlFor="photo"
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={handleDrop}
+                className="block cursor-pointer"
+              >
+                <img
+                  src={shownPhoto.src}
+                  alt={shownPhoto.alt}
+                  className="h-full w-full object-cover"
+                />
+              </label>
               <Button
                 type="button"
                 variant="outline"
                 size="icon-sm"
                 className="absolute top-2 right-2 opacity-50"
-                onClick={clearPhoto}
+                onClick={dismissPhoto}
               >
                 <X className="color-white" />
-                <span className="sr-only">Remove photo</span>
+                <span className="sr-only">{shownPhoto.dismissLabel}</span>
               </Button>
             </div>
           ) : (
@@ -134,7 +167,11 @@ export function StreakUpload({ userId }: { userId: string }) {
           onClick={handleSubmitWithoutPrompt}
           disabled={createEntry.isPending || !photo}
         >
-          {isSavingWithoutPrompt ? "Saving…" : "Upload without prompt"}
+          {isSavingWithoutPrompt
+            ? "Saving…"
+            : todaysEntry
+              ? "Replace photo without prompt"
+              : "Upload without prompt"}
         </Button>
         <Button
           type="button"
@@ -142,7 +179,11 @@ export function StreakUpload({ userId }: { userId: string }) {
           onClick={handleSubmitWithPrompt}
           disabled={createEntry.isPending || !photo || !todaysPrompt}
         >
-          {isSavingWithPrompt ? "Saving…" : "Upload today's photo"}
+          {isSavingWithPrompt
+            ? "Saving…"
+            : todaysEntry
+              ? "Replace photo with prompt"
+              : "Upload today's photo"}
         </Button>
       </div>
     </div>
