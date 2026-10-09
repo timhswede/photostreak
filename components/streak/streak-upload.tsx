@@ -1,20 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { DateTime } from "luxon";
 import { useEntries } from "@/lib/streak/hooks/use-entries";
 import { useCreateEntry } from "@/lib/streak/hooks/use-create-entry";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { toLocalDay } from "@/lib/streak/calculate-streak";
 import { useTodaysPrompt } from "@/lib/streak/hooks/use-todays-prompt";
-import { ImageUp, X } from "lucide-react";
+import { Camera, Check, RefreshCw, Upload } from "lucide-react";
+
+// A blob URL only previews if the browser can decode the image, which doubles as
+// the "is this a format we support" gate (e.g. HEIC outside Safari).
+function canRenderImage(url: string) {
+  return new Promise<boolean>((resolve) => {
+    const image = new Image();
+    image.onload = () => resolve(true);
+    image.onerror = () => resolve(false);
+    image.src = url;
+  });
+}
 
 export function StreakUpload({ userId }: { userId: string }) {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const { prompt: todaysPrompt } = useTodaysPrompt(timezone);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const selectionId = useRef(0);
+  const noteId = useId();
   const [photo, setPhoto] = useState<{ file: File; previewUrl: string } | null>(null);
+  const [note, setNote] = useState("");
+  const [failedFileName, setFailedFileName] = useState<string | null>(null);
   const [isTodaysPhotoHidden, setIsTodaysPhotoHidden] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const entries = useEntries(userId);
   const createEntry = useCreateEntry(userId, timezone);
@@ -22,18 +38,12 @@ export function StreakUpload({ userId }: { userId: string }) {
   const todaysEntry = entries.data?.find((entry) => toLocalDay(entry.created_at, timezone) === today);
 
   const shownPhoto = photo
-    ? {
-        src: photo.previewUrl,
-        alt: "Selected streak photo preview",
-        dismissLabel: "Remove photo",
-      }
+    ? { src: photo.previewUrl, alt: "Selected streak photo preview" }
     : todaysEntry && !isTodaysPhotoHidden
-      ? {
-          src: todaysEntry.photo_url,
-          alt: "Today's streak photo",
-          dismissLabel: "Hide today's photo",
-        }
+      ? { src: todaysEntry.photo_url, alt: "Today's streak photo" }
       : null;
+
+  const isPostedToday = Boolean(todaysEntry) && !photo;
 
   const pendingPromptId = createEntry.variables?.promptId;
   const isSavingWithPrompt = createEntry.isPending && typeof pendingPromptId === "string";
@@ -42,11 +52,8 @@ export function StreakUpload({ userId }: { userId: string }) {
   function clearPhoto() {
     if (photo) URL.revokeObjectURL(photo.previewUrl);
     setPhoto(null);
-  }
-
-  function dismissPhoto() {
-    if (photo) clearPhoto();
-    else setIsTodaysPhotoHidden(true);
+    setNote("");
+    setFailedFileName(null);
   }
 
   function resetUpload() {
@@ -54,23 +61,62 @@ export function StreakUpload({ userId }: { userId: string }) {
     setIsTodaysPhotoHidden(false);
     createEntry.reset();
   }
+  function rejectFile(name: string) {
+    clearPhoto();
+    setIsTodaysPhotoHidden(true);
+    setFailedFileName(name);
+  }
 
-  function selectFile(file: File | null) {
+  async function selectFile(file: File) {
+    if (file.type && !file.type.startsWith("image/")) {
+      rejectFile(file.name);
+      return;
+    }
+
+    const id = ++selectionId.current;
+    const previewUrl = URL.createObjectURL(file);
+    const canRender = await canRenderImage(previewUrl);
+
+    if (id !== selectionId.current) {
+      URL.revokeObjectURL(previewUrl);
+      return;
+    }
+
+    if (!canRender) {
+      URL.revokeObjectURL(previewUrl);
+      rejectFile(file.name);
+      return;
+    }
+
     if (photo) URL.revokeObjectURL(photo.previewUrl);
-    setPhoto(file ? { file, previewUrl: URL.createObjectURL(file) } : null);
+    setFailedFileName(null);
+    setPhoto({ file, previewUrl });
+    setNote("");
   }
 
-  function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0] ?? null;
+  async function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
     event.target.value = "";
-    selectFile(file);
+    if (file) await selectFile(file);
   }
 
-  function handleDrop(event: React.DragEvent<HTMLLabelElement>) {
+  function handleDragOver(event: React.DragEvent<HTMLElement>) {
     event.preventDefault();
+    setIsDragging(true);
+  }
+
+  function handleDragLeave(event: React.DragEvent<HTMLElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+      setIsDragging(false);
+    }
+  }
+
+  async function handleDrop(event: React.DragEvent<HTMLElement>) {
+    event.preventDefault();
+    setIsDragging(false);
 
     const file = event.dataTransfer.files?.[0];
-    if (file && file.type.startsWith("image/")) selectFile(file);
+    if (file) await selectFile(file);
   }
 
   function handleSubmitWithPrompt(event: React.MouseEvent<HTMLButtonElement>) {
@@ -97,61 +143,94 @@ export function StreakUpload({ userId }: { userId: string }) {
 
   return (
     <div
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-6 rounded-[1rem] border p-4"
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => event.preventDefault()}
     >
-      <div className="flex w-full flex-col gap-7">
-        <div className="flex w-full flex-col gap-3">
-          <Input
-            id="photo"
-            type="file"
-            accept="image/*"
-            className="peer sr-only"
-            onChange={handlePhotoChange}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handlePhotoChange}
+      />
+
+      {shownPhoto ? (
+        <div
+          className={`relative overflow-hidden rounded-lg border transition-shadow ${
+            isDragging ? "ring-3 ring-[#FF5028]/30" : ""
+          }`}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          <img
+            src={shownPhoto.src}
+            alt={shownPhoto.alt}
+            className="block h-full w-full object-cover"
           />
-          {shownPhoto ? (
-            <div className="relative overflow-hidden rounded-lg border">
-              <label
-                htmlFor="photo"
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={handleDrop}
-                className="block cursor-pointer"
-              >
-                <img
-                  src={shownPhoto.src}
-                  alt={shownPhoto.alt}
-                  className="h-full w-full object-cover"
-                />
-              </label>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                className="absolute top-2 right-2 opacity-50"
-                onClick={dismissPhoto}
-              >
-                <X className="color-white" />
-                <span className="sr-only">{shownPhoto.dismissLabel}</span>
-              </Button>
-            </div>
-          ) : (
-            <label
-              htmlFor="photo"
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={handleDrop}
-              className="flex h-[50vh] cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-input p-6 text-center transition-colors peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 hover:bg-muted/30"
+          <div className="absolute top-2 right-2 flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="bg-background/60 backdrop-blur-sm"
+              onClick={() => inputRef.current?.click()}
             >
-              <div className="p-3">
-                <ImageUp className="size-6" />
-              </div>
-              <p className="text-sm font-medium">
-                Drag your photo here, or click to browse
-              </p>
-            </label>
-          )}
+              <RefreshCw />
+              Replace
+            </Button>
+          </div>
+          {isPostedToday ? (
+            <div className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full border border-[#FF5028]/30 bg-background/90 px-2.5 py-1 text-xs font-medium text-[#FF5028] shadow-xs backdrop-blur-sm">
+              <Check className="size-3.5" />
+              Posted today
+            </div>
+          ) : null}
         </div>
-      </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={`group flex h-[50vh] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed p-6 text-center transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
+            isDragging
+              ? "border-[#FF5028] bg-[#FF5028]/5"
+              : "border-input hover:border-[#FF5028] hover:bg-[#FF5028]/5"
+          }`}
+        >
+          <span
+            className={`flex size-12 items-center justify-center rounded-full transition-colors ${
+              isDragging
+                ? "bg-[#FF5028]/10 text-[#FF5028]"
+                : "bg-muted text-muted-foreground group-hover:bg-[#FF5028]/10 group-hover:text-[#FF5028]"
+            }`}
+          >
+            <Upload className="size-5" />
+          </span>
+          <span className="flex flex-col gap-1">
+            <strong className="text-sm font-semibold">
+              Add today&apos;s photo
+            </strong>
+            <small className="text-xs text-muted-foreground">
+              Drop an image here, or choose from your device
+            </small>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-input bg-background px-3 py-1.5 text-xs font-medium shadow-xs">
+            <Camera className="size-3.5" />
+            Choose photo
+          </span>
+        </button>
+      )}
+
+      {failedFileName ? (
+        <div role="alert" className="text-sm text-destructive">
+          <p className="font-medium">This file is not supported</p>
+          <p>{failedFileName} could not be uploaded.</p>
+        </div>
+      ) : null}
 
       {createEntry.isError ? (
         <p role="alert" className="text-sm text-destructive">
@@ -159,33 +238,51 @@ export function StreakUpload({ userId }: { userId: string }) {
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button
-          type="button"
-          variant="outline"
-          className="sm:flex-1"
-          onClick={handleSubmitWithoutPrompt}
-          disabled={createEntry.isPending || !photo}
-        >
-          {isSavingWithoutPrompt
-            ? "Saving…"
-            : todaysEntry
-              ? "Replace photo without prompt"
-              : "Upload without prompt"}
-        </Button>
-        <Button
-          type="button"
-          className="sm:flex-1"
-          onClick={handleSubmitWithPrompt}
-          disabled={createEntry.isPending || !photo || !todaysPrompt}
-        >
-          {isSavingWithPrompt
-            ? "Saving…"
-            : todaysEntry
-              ? "Replace photo with prompt"
-              : "Upload today's photo"}
-        </Button>
-      </div>
+      {photo ? (
+        <div className="flex w-full flex-col gap-4">
+          <div className="flex flex-col gap-2">
+
+            <textarea
+              id={noteId}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder="Add a caption or note..."
+              rows={3}
+              className="min-h-20 w-full rounded-[1rem] border bg-transparent px-2.5 py-2 text-[0.8rem] placeholder:text-muted-foreground"
+            />
+          </div>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                className="sm:flex-1"
+                onClick={handleSubmitWithoutPrompt}
+                disabled={createEntry.isPending}
+              >
+                {isSavingWithoutPrompt
+                  ? "Saving…"
+                  : todaysEntry
+                    ? "Replace without prompt"
+                    : "Upload without prompt"}
+              </Button>
+              <Button
+                type="button"
+                className="sm:flex-1"
+                onClick={handleSubmitWithPrompt}
+                disabled={createEntry.isPending || !todaysPrompt}
+              >
+                <Upload />
+                {isSavingWithPrompt
+                  ? "Saving…"
+                  : todaysEntry
+                    ? "Replace photo with prompt"
+                    : "Upload today's photo"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

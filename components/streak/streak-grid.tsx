@@ -19,6 +19,7 @@ export function StreakGrid({
   const entries = useEntries(userId);
   const prompts = usePrompts();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [startIndex, setStartIndex] = useState(0);
   const swiperRef = useRef<SwiperClass | null>(null);
   const promptById = new Map(
     (prompts.data ?? []).map((prompt) => [prompt.id, prompt]),
@@ -49,7 +50,10 @@ export function StreakGrid({
           <button
             key={entry.id}
             type="button"
-            onClick={() => setActiveIndex(index)}
+            onClick={() => {
+              setStartIndex(index);
+              setActiveIndex(index);
+            }}
             className="group aspect-square cursor-pointer overflow-hidden"
           >
             <img
@@ -71,33 +75,37 @@ export function StreakGrid({
           className="rounded-none p-0 sm:max-w-3xl"
           showCloseButton={false}
         >
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-lg"
-            disabled={activeIndex === 0}
-            onClick={() => swiperRef.current?.slidePrev()}
-            className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full min-[900px]:left-[calc(1.5rem_-_50vw_+_50%)]"
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-lg"
-            disabled={activeIndex === entries.data.length - 1}
-            onClick={() => swiperRef.current?.slideNext()}
-            className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full min-[900px]:right-[calc(1.5rem_-_50vw_+_50%)]"
-          >
-            <ChevronRightIcon />
-          </Button>
+          <div className="pointer-events-none absolute inset-y-0 left-2 z-10 flex items-center left-[calc(1.5rem_-_50vw_+_50%)]">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-lg"
+              disabled={activeIndex === 0}
+              onClick={() => swiperRef.current?.slidePrev()}
+              className="pointer-events-auto rounded-full active:translate-y-0!"
+            >
+              <ChevronLeftIcon />
+            </Button>
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-2 z-10 flex items-center right-[calc(1.5rem_-_50vw_+_50%)]">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-lg"
+              disabled={activeIndex === entries.data.length - 1}
+              onClick={() => swiperRef.current?.slideNext()}
+              className="pointer-events-auto rounded-full active:translate-y-0!"
+            >
+              <ChevronRightIcon />
+            </Button>
+          </div>
           <DialogClose
             render={
               <Button
                 type="button"
                 variant="outline"
                 size="icon-lg"
-                className="absolute top-4 right-4 rounded-full min-[900px]:top-[calc(1.5rem_-_50vh_+_50%)] min-[900px]:right-[calc(1.5rem_-_50vw_+_50%)]"
+                className="absolute top-4 right-4 z-10 rounded-full active:translate-y-0! top-[calc(1.5rem_-_50vh_+_50%)] right-[calc(1.5rem_-_50vw_+_50%)]"
               />
             }
           >
@@ -106,7 +114,9 @@ export function StreakGrid({
           <Swiper
             modules={[Keyboard]}
             keyboard
-            initialSlide={activeIndex ?? 0}
+            observer
+            observeParents
+            initialSlide={startIndex}
             onSwiper={(swiper) => {
               swiperRef.current = swiper;
             }}
@@ -120,8 +130,8 @@ export function StreakGrid({
 
               return (
                 <SwiperSlide key={entry.id}>
-                  <div className="flex flex-col gap-6 sm:h-[70svh] sm:flex-row">
-                    <div className="flex min-w-0 flex-1 items-center justify-center bg-black">
+                  <div className="flex h-[80svh] flex-col gap-6 sm:h-[70svh] sm:flex-row">
+                    <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center bg-black">
                       <img
                         src={entry.photo_url}
                         alt=""
