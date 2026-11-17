@@ -31,7 +31,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isAuthPage = path === "/login";
+  const isAuthPage = ["/login", "/forgot-password"].includes(path);
 
   if (user && path === "/") {
     const url = request.nextUrl.clone();

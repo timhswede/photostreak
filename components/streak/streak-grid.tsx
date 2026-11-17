@@ -142,9 +142,14 @@ export function StreakGrid({
                       {userName ? (
                         <p className="text-sm font-semibold">{userName}</p>
                       ) : null}
+                      {entry.caption ? (
+                        <p className="text-sm whitespace-pre-line">
+                          {entry.caption}
+                        </p>
+                      ) : null}
                       {prompt ? (
                         <div className="flex flex-col gap-1">
-                          <p className="text-[0.65rem] tracking-wider text-muted-foreground uppercase">
+                          <p className="text-[0.6875rem] leading-4 font-medium tracking-widest text-muted-foreground uppercase">
                             Prompt
                           </p>
                           <p className="text-sm font-medium">

@@ -5,31 +5,28 @@ import { Button } from "@/components/ui/button";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center font-sans dark:bg-black">
+    <>
       <Header />
-      <main className="mx-auto flex flex-1 w-full max-w-xl flex-col justify-center gap-4 py-32 px-6 bg-white dark:bg-black md:px-10">
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 px-6 py-32 md:px-10">
         <h1 className="text-4xl font-bold tracking-tight">
-          Show Up Every Day.
+          Show up every day.
         </h1>
         <p className="text-lg leading-8 text-muted-foreground">
-          One prompt. One photo. Keep the streak alive. 
+          One prompt. One photo. Keep the streak alive.
           <br />
-          Build a habit and improve your photograpy.
+          Build a habit and improve your photography.
         </p>
         <div className="flex flex-col gap-2 self-start pt-5 sm:flex-row">
-          <Button nativeButton={false} render={<Link href="/dashboard" />}>
-            Get started
-          </Button>
           <Button
+            size="lg"
             nativeButton={false}
-            variant="outline"
             render={<Link href="/login" />}
           >
-            I already have an account
+            Log in
           </Button>
         </div>
       </main>
       <Navbar />
-    </div>
+    </>
   );
 }

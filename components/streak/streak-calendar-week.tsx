@@ -44,31 +44,26 @@ export function StreakCalendarWeek({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="mx-auto w-full overflow-hidden">
-
-    <div className="mx-auto w-full border rounded-lg ">
-      <div className="grid grid-cols-7 gap-5 mx-5 my-2.5 px-5 py-2 rounded-lg">
-        {week.map((day) => (
-          <div key={day.key} className="flex flex-col items-center gap-2">
-            <span className="text-[0.65rem] font-medium tracking-wider text-[#8B8880] uppercase">
-              {day.weekday}
-            </span>
-            <span
-              className={cn(
-                "flex aspect-square w-full items-center justify-center rounded-[.85rem] text-[0.8rem] tabular-nums select-none",
-                day.posted
-                  ? "bg-[#FF5028] font-medium text-white"
-                  : day.today
-                    ? "text-[#FF5028] ring-1 ring-[#FF5028]"
-                    : "text-[#8B8880]",
-              )}
-            >
-              {day.dayOfMonth}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <div className="rounded-2xl border bg-card text-card-foreground grid grid-cols-7 gap-2 px-4 py-3 sm:gap-3 sm:px-5">
+      {week.map((day) => (
+        <div key={day.key} className="flex flex-col items-center gap-2">
+          <span className="text-[0.6875rem] leading-4 font-medium tracking-widest text-muted-foreground uppercase">
+            {day.weekday}
+          </span>
+          <span
+            className={cn(
+              "flex aspect-square w-full max-w-11 items-center justify-center rounded-xl text-sm tabular-nums select-none",
+              day.posted
+                ? "bg-brand font-semibold text-brand-foreground"
+                : day.today
+                  ? "font-medium text-brand ring-1 ring-brand ring-inset"
+                  : "bg-muted text-muted-foreground",
+            )}
+          >
+            {day.dayOfMonth}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }

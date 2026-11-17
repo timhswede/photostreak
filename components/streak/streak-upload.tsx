@@ -25,7 +25,9 @@ export function StreakUpload({ userId }: { userId: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const selectionId = useRef(0);
   const noteId = useId();
-  const [photo, setPhoto] = useState<{ file: File; previewUrl: string } | null>(null);
+  const [photo, setPhoto] = useState<{ file: File; previewUrl: string } | null>(
+    null,
+  );
   const [note, setNote] = useState("");
   const [failedFileName, setFailedFileName] = useState<string | null>(null);
   const [isTodaysPhotoHidden, setIsTodaysPhotoHidden] = useState(false);
@@ -44,8 +46,10 @@ export function StreakUpload({ userId }: { userId: string }) {
   const isPostedToday = Boolean(todaysEntry) && !photo;
 
   const pendingPromptId = createEntry.variables?.promptId;
-  const isSavingWithPrompt = createEntry.isPending && typeof pendingPromptId === "string";
-  const isSavingWithoutPrompt = createEntry.isPending && pendingPromptId === null;
+  const isSavingWithPrompt =
+    createEntry.isPending && typeof pendingPromptId === "string";
+  const isSavingWithoutPrompt =
+    createEntry.isPending && pendingPromptId === null;
 
   function clearPhoto() {
     if (photo) URL.revokeObjectURL(photo.previewUrl);
@@ -122,7 +126,7 @@ export function StreakUpload({ userId }: { userId: string }) {
     if (!todaysPrompt || !photo) return;
 
     createEntry.mutate(
-      { file: photo.file, promptId: todaysPrompt.id },
+      { file: photo.file, promptId: todaysPrompt.id, caption: note },
       { onSuccess: resetUpload },
     );
   }
@@ -134,14 +138,14 @@ export function StreakUpload({ userId }: { userId: string }) {
     if (!photo) return;
 
     createEntry.mutate(
-      { file: photo.file, promptId: null },
+      { file: photo.file, promptId: null, caption: note },
       { onSuccess: resetUpload },
     );
   }
 
   return (
     <div
-      className="flex flex-col gap-6 rounded-[1rem] border p-4"
+      className="rounded-2xl border bg-card text-card-foreground flex flex-col gap-4 p-4"
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => event.preventDefault()}
     >
@@ -155,8 +159,8 @@ export function StreakUpload({ userId }: { userId: string }) {
 
       {shownPhoto ? (
         <div
-          className={`relative overflow-hidden rounded-lg border transition-shadow ${
-            isDragging ? "ring-3 ring-[#FF5028]/30" : ""
+          className={`relative overflow-hidden rounded-xl transition-shadow ${
+            isDragging ? "ring-3 ring-brand/30" : ""
           }`}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -180,7 +184,7 @@ export function StreakUpload({ userId }: { userId: string }) {
             </Button>
           </div>
           {isPostedToday ? (
-            <div className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full border border-[#FF5028]/30 bg-background/90 px-2.5 py-1 text-xs font-medium text-[#FF5028] shadow-xs backdrop-blur-sm">
+            <div className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-background/90 px-2.5 py-1 text-xs font-medium text-brand shadow-xs backdrop-blur-sm">
               <Check className="size-3.5" />
               Posted today
             </div>
@@ -193,17 +197,17 @@ export function StreakUpload({ userId }: { userId: string }) {
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`group flex h-[50vh] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed p-6 text-center transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
+          className={`group flex h-[50vh] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed p-6 text-center transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
             isDragging
-              ? "border-[#FF5028] bg-[#FF5028]/5"
-              : "border-input hover:border-[#FF5028] hover:bg-[#FF5028]/5"
+              ? "border-brand bg-brand-subtle"
+              : "border-input hover:border-brand hover:bg-brand-subtle"
           }`}
         >
           <span
             className={`flex size-12 items-center justify-center rounded-full transition-colors ${
               isDragging
-                ? "bg-[#FF5028]/10 text-[#FF5028]"
-                : "bg-muted text-muted-foreground group-hover:bg-[#FF5028]/10 group-hover:text-[#FF5028]"
+                ? "bg-brand-subtle text-brand"
+                : "bg-muted text-muted-foreground group-hover:bg-brand-subtle group-hover:text-brand"
             }`}
           >
             <Upload className="size-5" />
@@ -239,14 +243,15 @@ export function StreakUpload({ userId }: { userId: string }) {
       {photo ? (
         <div className="flex w-full flex-col gap-4">
           <div className="flex flex-col gap-2">
-
             <textarea
               id={noteId}
               value={note}
               onChange={(event) => setNote(event.target.value)}
               placeholder="Add a caption or note..."
               rows={3}
-              className="min-h-20 w-full rounded-[1rem] border bg-transparent px-2.5 py-2 text-[0.8rem] placeholder:text-muted-foreground"
+              maxLength={500}
+              aria-label="Caption"
+              className="min-h-20 w-full rounded-xl border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </div>
           <div className="flex flex-col gap-3">

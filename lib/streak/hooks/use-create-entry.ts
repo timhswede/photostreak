@@ -10,13 +10,15 @@ export function useCreateEntry(userId: string) {
     mutationFn: async ({
       file,
       promptId,
+      caption,
     }: {
       file: File;
       promptId: string | null;
+      caption: string;
     }) => {
       const photoUrl = await uploadPhoto(file, userId);
       try {
-        await createEntry(promptId, photoUrl, browserTimezone());
+        await createEntry(promptId, photoUrl, browserTimezone(), caption);
       } catch (error) {
         // No entry references the new upload, so don't leave it orphaned.
         await deletePhoto(photoUrl).catch(() => {});

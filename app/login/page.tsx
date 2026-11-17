@@ -1,6 +1,6 @@
-import { Header } from "@/components/header";
-import { Navbar } from "@/components/navbar";
-import { LoginForm } from "@/components/login-form";
+import { AuthForm } from "@/components/auth-form";
+import { AuthPage } from "@/components/auth-page";
+import { login } from "@/lib/auth/actions";
 
 export default async function Page({
   searchParams,
@@ -10,22 +10,30 @@ export default async function Page({
   const { error } = await searchParams;
 
   return (
-    <>
-      <Header />
-      <div className="flex flex-1 w-full items-center justify-center p-6 md:p-10">
-        <div className="w-full max-w-sm">
-          {error ? (
-            <p
-              role="alert"
-              className="mb-4 rounded-md border border-destructive/50 px-4 py-3 text-sm text-destructive"
-            >
-              {error}
-            </p>
-          ) : null}
-          <LoginForm />
-        </div>
-      </div>
-      <Navbar />
-    </>
+    <AuthPage error={error}>
+      <AuthForm
+        title="Welcome back"
+        description="Log in to keep your streak going."
+        action={login}
+        fields={[
+          {
+            name: "email",
+            label: "Email",
+            type: "email",
+            autoComplete: "email",
+            placeholder: "you@example.com",
+          },
+          {
+            name: "password",
+            label: "Password",
+            type: "password",
+            autoComplete: "current-password",
+            aside: { href: "/forgot-password", label: "Forgot password?" },
+          },
+        ]}
+        submitLabel="Log in"
+        pendingLabel="Logging in…"
+      />
+    </AuthPage>
   );
 }

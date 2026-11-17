@@ -77,7 +77,7 @@ function Calendar({
           defaultClassNames.dropdown
         ),
         caption_label: cn(
-          "font-heading font-semibold text-[#1C1B18] select-none",
+          "font-heading font-semibold text-foreground select-none",
           captionLayout === "label"
             ? "text-[15px]"
             : "flex h-8 items-center gap-1 rounded-md pr-1 pl-2 text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
@@ -86,7 +86,7 @@ function Calendar({
         month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
         weekdays: cn("flex w-full", defaultClassNames.weekdays),
         weekday: cn(
-          "flex-1 text-center text-[10px] font-medium tracking-wider text-[#8B8880] uppercase select-none",
+          "flex-1 text-center text-[0.6875rem] leading-4 font-medium tracking-widest text-muted-foreground uppercase select-none",
           defaultClassNames.weekday
         ),
         week: cn("flex w-full", defaultClassNames.week),

@@ -18,13 +18,15 @@ export function StreakPrompt() {
           Failed to load today&apos;s prompt: {error.message}
         </p>
       ) : prompt ? (
-        <div className="rounded-md border px-4 py-6">
-          <p className="pb-3 text-xs leading-none font-medium text-muted-foreground">
-            TODAY&apos;S PROMPT
+        <div className="rounded-2xl border bg-card text-card-foreground flex flex-col gap-2 p-5">
+          <p className="text-[0.6875rem] leading-4 font-medium tracking-widest text-muted-foreground uppercase">
+            Today&apos;s prompt
           </p>
-          <p className="pb-3 text-[1.5rem] font-bold">{prompt.prompt_text}</p>
+          <p className="text-2xl font-bold tracking-tight">
+            {prompt.prompt_text}
+          </p>
           {prompt.prompt_description ? (
-            <p className="text-[.85rem] text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {prompt.prompt_description}
             </p>
           ) : null}

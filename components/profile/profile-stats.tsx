@@ -8,6 +8,15 @@ import {
 import { useEntries } from "@/lib/streak/hooks/use-entries";
 import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
 
+function bestRunNote(streak: number, longestStreak: number) {
+  if (longestStreak === 0) return "Post today to start your first streak.";
+  if (streak === 0)
+    return `Your best run is ${longestStreak} days. Post today to start a new one.`;
+  if (streak >= longestStreak) return "Matching your best run.";
+  const gap = longestStreak - streak;
+  return `${gap} ${gap === 1 ? "day" : "days"} from your best run.`;
+}
+
 export function ProfileStats({ userId }: { userId: string }) {
   const { today } = useStreakClock();
   const entries = useEntries(userId);
@@ -22,45 +31,37 @@ export function ProfileStats({ userId }: { userId: string }) {
     };
   }, [entries.data, today]);
 
-  const matchingBest = streak > 0 && streak >= longestStreak;
-
   return (
-    <div className="flex flex-col">
-      <div className="mb-2.5 rounded-2xl border border-[#E6E4DE] bg-white p-5">
-        <p className="text-[0.65rem] font-medium tracking-widest text-[#8B8880] uppercase">
+    <div className="flex flex-col gap-3">
+      <div className="rounded-2xl border bg-card text-card-foreground p-5">
+        <p className="text-[0.6875rem] leading-4 font-medium tracking-widest text-muted-foreground uppercase">
           Current streak
         </p>
-        <div className="mt-2.5 flex items-end justify-between">
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-[3.25rem] leading-[0.85] font-medium text-[#FF5028] tabular-nums">
-              {streak}
-            </span>
-            <span className="text-xs text-[#8B8880]">days</span>
-          </div>
+        <div className="mt-3 flex items-baseline gap-2">
+          <span className="font-mono text-[3.25rem] leading-[0.85] font-medium text-brand tabular-nums">
+            {streak}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {streak === 1 ? "day" : "days"}
+          </span>
         </div>
-        <p className="mt-3 text-[0.65rem] text-[#8B8880]">
-          {matchingBest
-            ? "Matching your best run."
-            : `${longestStreak - streak} days from your best run.`}
+        <p className="mt-3 text-sm text-muted-foreground">
+          {bestRunNote(streak, longestStreak)}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="rounded-xl border border-[#E6E4DE] bg-white p-3.5">
-          <div className="font-mono text-[2rem] leading-none font-medium text-[#1C1B18] tabular-nums">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-2xl border bg-card text-card-foreground p-4">
+          <div className="font-mono text-[2rem] leading-none font-medium tabular-nums">
             {longestStreak}
           </div>
-          <div className="mt-2 text-[0.65rem] leading-tight text-[#8B8880]">
-            Best streak
-          </div>
+          <div className="mt-2 text-xs text-muted-foreground">Best streak</div>
         </div>
-        <div className="rounded-xl border border-[#E6E4DE] bg-white p-3.5">
-          <div className="font-mono text-[2rem] leading-none font-medium text-[#1C1B18] tabular-nums">
+        <div className="rounded-2xl border bg-card text-card-foreground p-4">
+          <div className="font-mono text-[2rem] leading-none font-medium tabular-nums">
             {totalDays}
           </div>
-          <div className="mt-2 text-[0.65rem] leading-tight text-[#8B8880]">
-            Total days
-          </div>
+          <div className="mt-2 text-xs text-muted-foreground">Total days</div>
         </div>
       </div>
     </div>

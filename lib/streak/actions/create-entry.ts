@@ -15,6 +15,7 @@ export async function createEntry(
   promptId: string | null,
   photoUrl: string,
   browserTimezone: string,
+  caption: string,
 ) {
   const supabase = await createClient();
 
@@ -22,6 +23,7 @@ export async function createEntry(
     p_photo_url: photoUrl,
     p_timezone: browserTimezone,
     p_prompt_id: promptId ?? undefined,
+    p_caption: caption.trim() || undefined,
   });
   if (error) throw error;
 

@@ -2,7 +2,6 @@
 
 import { useEntries } from "@/lib/streak/hooks/use-entries";
 import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
-import { cn } from "@/lib/utils";
 
 // "America/Los_Angeles" -> "Los Angeles"
 function timezoneLabel(timezone: string): string {
@@ -55,15 +54,11 @@ export function StreakTimeLeft({ userId }: { userId: string }) {
       timeStatus[timeStatus.length - 1]);
 
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-1 text-center",
-      )}
-    >
-      <p className="text-[0.875rem] font-medium text-neutral-700">{status.headline}</p>
-      <p className="text-[0.75rem] text-neutral-500">{status.body}</p>
+    <div className="flex flex-col gap-1 text-center">
+      <p className="text-sm font-medium">{status.headline}</p>
+      <p className="text-sm text-muted-foreground">{status.body}</p>
       {pending ? (
-        <p className="mt-2 text-[0.7rem] text-neutral-500">
+        <p className="mt-2 text-xs text-muted-foreground">
           Your days switch to {timezoneLabel(pending.timezone)} at{" "}
           {pending.at.setZone(clock.timezone).toFormat("h:mm a")}{" "}
           {timezoneLabel(clock.timezone)} time, when today ends.
