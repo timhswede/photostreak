@@ -14,14 +14,12 @@ export async function compressPhoto(file: File): Promise<File> {
   try {
     return await imageCompression(file, COMPRESSION_OPTIONS);
   } catch {
-    
     return file;
   }
 }
 
-export async function uploadPhoto(file: File, userId: string) {
+export async function uploadPhoto(compressed: File, userId: string) {
   const supabase = createClient();
-  const compressed = await compressPhoto(file);
   const ext = compressed.name.split(".").pop();
   const path = `${userId}/${crypto.randomUUID()}.${ext}`;
 

@@ -31,20 +31,10 @@ export function StreakCalendarWeek({ userId }: { userId: string }) {
     });
   }, [entries.data, today]);
 
-  if (entries.isLoading) {
-    return <p className="text-sm text-muted-foreground">Loading calendar…</p>;
-  }
-
-  if (entries.isError) {
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        Failed to load calendar: {entries.error.message}
-      </p>
-    );
-  }
+  if (!entries.data) return null;
 
   return (
-    <div className="rounded-2xl border bg-card text-card-foreground grid grid-cols-7 gap-2 px-4 py-3 sm:gap-3 sm:px-5">
+    <div className="grid grid-cols-7 gap-2 sm:gap-3">
       {week.map((day) => (
         <div key={day.key} className="flex flex-col items-center gap-2">
           <span className="text-[0.6875rem] leading-4 font-medium tracking-widest text-muted-foreground uppercase">

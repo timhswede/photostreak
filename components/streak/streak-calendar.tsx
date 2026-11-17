@@ -59,6 +59,7 @@ export function StreakCalendar({
       </div>
       <div className="rounded-2xl border bg-card text-card-foreground p-6">
         <Calendar
+          className="bg-transparent"
           defaultMonth={today}
           startMonth={DateTime.fromISO(oldestDay).toJSDate()}
           endMonth={today}
