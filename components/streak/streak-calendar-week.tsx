@@ -2,26 +2,23 @@
 
 import { useMemo } from "react";
 import { DateTime } from "luxon";
-import { toLocalDay } from "@/lib/streak/calculate-streak";
 import { useEntries } from "@/lib/streak/hooks/use-entries";
+import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
 import { cn } from "@/lib/utils";
 
 const DAYS = 7;
-const TODAY = DateTime.now().toISODate()!;
 
 export function StreakCalendarWeek({ userId }: { userId: string }) {
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const { today } = useStreakClock();
   const entries = useEntries(userId);
 
   const week = useMemo(() => {
     const posted = new Set(
-      (entries.data ?? []).map((entry) =>
-        toLocalDay(entry.created_at, timezone),
-      ),
+      (entries.data ?? []).map((entry) => entry.entry_date),
     );
 
     return Array.from({ length: DAYS }, (_, index) => {
-      const day = DateTime.fromISO(TODAY).minus({ days: DAYS - 1 - index });
+      const day = DateTime.fromISO(today).minus({ days: DAYS - 1 - index });
       const key = day.toISODate()!;
 
       return {
@@ -29,10 +26,10 @@ export function StreakCalendarWeek({ userId }: { userId: string }) {
         weekday: day.toFormat("ccccc"),
         dayOfMonth: day.day,
         posted: posted.has(key),
-        today: key === TODAY,
+        today: key === today,
       };
     });
-  }, [entries.data, timezone]);
+  }, [entries.data, today]);
 
   if (entries.isLoading) {
     return <p className="text-sm text-muted-foreground">Loading calendar…</p>;

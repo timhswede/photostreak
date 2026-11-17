@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createEntry } from "@/lib/streak/actions/create-entry";
+import { browserTimezone } from "@/lib/streak/hooks/use-streak-clock";
+import { streakKeys } from "@/lib/streak/query-keys";
 import { deletePhoto, uploadPhoto } from "@/lib/streak/upload-photo";
 
-export function useCreateEntry(userId: string, timezone: string) {
+export function useCreateEntry(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({
@@ -14,7 +16,7 @@ export function useCreateEntry(userId: string, timezone: string) {
     }) => {
       const photoUrl = await uploadPhoto(file, userId);
       try {
-        await createEntry(promptId, photoUrl, timezone);
+        await createEntry(promptId, photoUrl, browserTimezone());
       } catch (error) {
         // No entry references the new upload, so don't leave it orphaned.
         await deletePhoto(photoUrl).catch(() => {});
@@ -22,10 +24,9 @@ export function useCreateEntry(userId: string, timezone: string) {
       }
     },
     onSuccess: () => {
-      // Mirrors the query key in use-entries.ts.
-      queryClient.invalidateQueries({
-        queryKey: ["streak", "entries", userId],
-      });
+      queryClient.invalidateQueries({ queryKey: streakKeys.entries(userId) });
+      // Submitting syncs the timezone, which can change the clock.
+      queryClient.invalidateQueries({ queryKey: streakKeys.clock });
     },
   });
 }

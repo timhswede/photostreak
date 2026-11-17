@@ -1,11 +1,10 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { DateTime } from "luxon";
 import { useEntries } from "@/lib/streak/hooks/use-entries";
 import { useCreateEntry } from "@/lib/streak/hooks/use-create-entry";
+import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
 import { Button } from "@/components/ui/button";
-import { toLocalDay } from "@/lib/streak/calculate-streak";
 import { useTodaysPrompt } from "@/lib/streak/hooks/use-todays-prompt";
 import { Camera, Check, RefreshCw, Upload } from "lucide-react";
 
@@ -21,8 +20,8 @@ function canRenderImage(url: string) {
 }
 
 export function StreakUpload({ userId }: { userId: string }) {
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const { prompt: todaysPrompt } = useTodaysPrompt(timezone);
+  const { today } = useStreakClock();
+  const { prompt: todaysPrompt } = useTodaysPrompt(today);
   const inputRef = useRef<HTMLInputElement>(null);
   const selectionId = useRef(0);
   const noteId = useId();
@@ -33,9 +32,8 @@ export function StreakUpload({ userId }: { userId: string }) {
   const [isDragging, setIsDragging] = useState(false);
 
   const entries = useEntries(userId);
-  const createEntry = useCreateEntry(userId, timezone);
-  const today = DateTime.now().setZone(timezone).toISODate();
-  const todaysEntry = entries.data?.find((entry) => toLocalDay(entry.created_at, timezone) === today);
+  const createEntry = useCreateEntry(userId);
+  const todaysEntry = entries.data?.find((entry) => entry.entry_date === today);
 
   const shownPhoto = photo
     ? { src: photo.previewUrl, alt: "Selected streak photo preview" }

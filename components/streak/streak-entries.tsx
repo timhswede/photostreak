@@ -47,10 +47,10 @@ export function StreakEntries({ userId }: { userId: string }) {
               <div>
                 <img
                   src={entry.photo_url}
-                  alt={`Streak photo from ${entry.created_at}`}
+                  alt={`Streak photo from ${entry.entry_date}`}
                   className="h-24 w-24 rounded-md object-cover"
                 />
-                <p className="font-medium">{entry.created_at}</p>
+                <p className="font-medium">{entry.entry_date}</p>
                 <p className="text-xs text-muted-foreground">
                   prompt: {entry.prompt_id ?? "—"}
                 </p>

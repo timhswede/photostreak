@@ -1,10 +1,11 @@
 "use client";
 
+import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
 import { useTodaysPrompt } from "@/lib/streak/hooks/use-todays-prompt";
 
 export function StreakPrompt() {
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const { prompt, isLoading, error } = useTodaysPrompt(timezone);
+  const { today } = useStreakClock();
+  const { prompt, isLoading, error } = useTodaysPrompt(today);
 
   return (
     <div className="flex w-full flex-col gap-3">

@@ -44,6 +44,8 @@ export type Database = {
           created_at: string
           id: string
           longest_streak: number | null
+          pending_effective_at: string | null
+          pending_timezone: string | null
           timezone: string | null
           username: string
         }
@@ -51,6 +53,8 @@ export type Database = {
           created_at?: string
           id: string
           longest_streak?: number | null
+          pending_effective_at?: string | null
+          pending_timezone?: string | null
           timezone?: string | null
           username: string
         }
@@ -58,6 +62,8 @@ export type Database = {
           created_at?: string
           id?: string
           longest_streak?: number | null
+          pending_effective_at?: string | null
+          pending_timezone?: string | null
           timezone?: string | null
           username?: string
         }
@@ -84,6 +90,7 @@ export type Database = {
       streak_entries: {
         Row: {
           created_at: string
+          entry_date: string
           id: string
           photo_url: string
           prompt_id: string | null
@@ -91,6 +98,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          entry_date: string
           id?: string
           photo_url: string
           prompt_id?: string | null
@@ -98,6 +106,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          entry_date?: string
           id?: string
           photo_url?: string
           prompt_id?: string | null
@@ -125,7 +134,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      effective_timezone: {
+        Args: { p: Database["public"]["Tables"]["profiles"]["Row"] }
+        Returns: string
+      }
+      submit_entry: {
+        Args: { p_photo_url: string; p_prompt_id?: string; p_timezone: string }
+        Returns: string
+      }
+      sync_timezone: {
+        Args: { p_timezone: string }
+        Returns: {
+          current_timezone: string
+          next_timezone: string
+          next_timezone_at: string
+        }[]
+      }
+      user_today: { Args: never; Returns: string }
     }
     Enums: {
       [_ in never]: never

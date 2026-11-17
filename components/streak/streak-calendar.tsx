@@ -4,15 +4,8 @@ import { useMemo } from "react";
 import { DateTime } from "luxon";
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { useEntries } from "@/lib/streak/hooks/use-entries";
+import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
 import { cn } from "@/lib/utils";
-
-const TODAY = DateTime.now().toISODate()!;
-
-function toLocalDay(createdAt: string, timezone: string): string {
-  return DateTime.fromISO(createdAt, { zone: "utc" })
-    .setZone(timezone)
-    .toISODate()!;
-}
 
 function dayKey(date: Date): string {
   return DateTime.fromJSDate(date).toISODate()!;
@@ -25,25 +18,21 @@ export function StreakCalendar({
   userId: string;
   onDayClick?: (date: string) => void;
 }) {
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const { today: todayKey } = useStreakClock();
   const entries = useEntries(userId);
 
   const { postedDays, oldestDay } = useMemo(() => {
     const days = [
-      ...new Set(
-        (entries.data ?? []).map((entry) =>
-          toLocalDay(entry.created_at, timezone),
-        ),
-      ),
+      ...new Set((entries.data ?? []).map((entry) => entry.entry_date)),
     ].sort();
 
-    const oldest = days[0] ?? TODAY;
+    const oldest = days[0] ?? todayKey;
 
     return {
       postedDays: days.map((day) => DateTime.fromISO(day).toJSDate()),
-      oldestDay: oldest < TODAY ? oldest : TODAY,
+      oldestDay: oldest < todayKey ? oldest : todayKey,
     };
-  }, [entries.data, timezone]);
+  }, [entries.data, todayKey]);
 
   if (entries.isLoading) {
     return <p className="text-sm text-muted-foreground">Loading calendar…</p>;
@@ -57,7 +46,7 @@ export function StreakCalendar({
     );
   }
 
-  const today = DateTime.fromISO(TODAY).toJSDate();
+  const today = DateTime.fromISO(todayKey).toJSDate();
 
   return (
     <div className="mx-auto w-full overflow-hidden">

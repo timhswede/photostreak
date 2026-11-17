@@ -58,7 +58,7 @@ export function StreakGrid({
           >
             <img
               src={entry.photo_url}
-              alt={`Streak photo from ${entry.created_at}`}
+              alt={`Streak photo from ${entry.entry_date}`}
               className="size-full object-cover transition-opacity group-hover:opacity-80"
             />
           </button>

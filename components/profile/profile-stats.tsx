@@ -4,25 +4,23 @@ import { useMemo } from "react";
 import {
   calculateLongestStreak,
   calculateStreak,
-  toLocalDay,
 } from "@/lib/streak/calculate-streak";
 import { useEntries } from "@/lib/streak/hooks/use-entries";
+import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
 
 export function ProfileStats({ userId }: { userId: string }) {
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const { today } = useStreakClock();
   const entries = useEntries(userId);
 
   const { streak, longestStreak, totalDays } = useMemo(() => {
-    const data = entries.data ?? [];
+    const days = (entries.data ?? []).map((entry) => entry.entry_date);
 
     return {
-      streak: calculateStreak(data, timezone),
-      longestStreak: calculateLongestStreak(data, timezone),
-      totalDays: new Set(
-        data.map((entry) => toLocalDay(entry.created_at, timezone)),
-      ).size,
+      streak: calculateStreak(days, today),
+      longestStreak: calculateLongestStreak(days),
+      totalDays: new Set(days).size,
     };
-  }, [entries.data, timezone]);
+  }, [entries.data, today]);
 
   const matchingBest = streak > 0 && streak >= longestStreak;
 

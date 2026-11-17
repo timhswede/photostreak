@@ -1,9 +1,13 @@
 "use client";
 
-import { DateTime } from "luxon";
 import { useEntries } from "@/lib/streak/hooks/use-entries";
-import { toLocalDay } from "@/lib/streak/calculate-streak";
+import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
 import { cn } from "@/lib/utils";
+
+// "America/Los_Angeles" -> "Los Angeles"
+function timezoneLabel(timezone: string): string {
+  return (timezone.split("/").pop() ?? timezone).replaceAll("_", " ");
+}
 
 const timeStatus = [
   {
@@ -34,21 +38,17 @@ const postedStatus = {
 };
 
 export function StreakTimeLeft({ userId }: { userId: string }) {
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const clock = useStreakClock();
   const entries = useEntries(userId);
 
-  if (!entries.data) return null;
+  if (!entries.data || clock.isLoading) return null;
 
-  const now = DateTime.now().setZone(timezone);
   const todaysPhoto = entries.data.some(
-    (entry) => toLocalDay(entry.created_at, timezone) === now.toISODate(),
+    (entry) => entry.entry_date === clock.today,
   );
+  const minutesLeft = clock.minutesLeftToday;
+  const pending = clock.pendingTimezone;
 
-  const minutesLeft = now
-    .startOf("day")
-    .plus({ days: 1 })
-    .diff(now, "minutes").minutes;
-    
   const status = todaysPhoto
     ? postedStatus
     : (timeStatus.find((tier) => minutesLeft >= tier.minMinutesLeft) ??
@@ -62,6 +62,13 @@ export function StreakTimeLeft({ userId }: { userId: string }) {
     >
       <p className="text-[0.875rem] font-medium text-neutral-700">{status.headline}</p>
       <p className="text-[0.75rem] text-neutral-500">{status.body}</p>
+      {pending ? (
+        <p className="mt-2 text-[0.7rem] text-neutral-500">
+          Your days switch to {timezoneLabel(pending.timezone)} at{" "}
+          {pending.at.setZone(clock.timezone).toFormat("h:mm a")}{" "}
+          {timezoneLabel(clock.timezone)} time, when today ends.
+        </p>
+      ) : null}
     </div>
   );
 }
