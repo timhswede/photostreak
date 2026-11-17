@@ -1,6 +1,7 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
 import { DateTime } from "luxon";
+import { PHOTOS_BUCKET, photoPathFromUrl } from "@/lib/streak/photo-path";
 
 export async function createEntry(
   promptId: string | null,
@@ -46,7 +47,21 @@ export async function createEntry(
       });
   if (error) throw error;
 
-  if (existing?.photo_url && existing.photo_url !== photoUrl) {
-    await supabase.storage.from("photos").remove([existing.photo_url]);
+  // The entry now points at the new photo, so the replaced one is unreferenced.
+  // A failed cleanup shouldn't fail the submission, but it must be visible.
+  const oldPath =
+    existing && existing.photo_url !== photoUrl
+      ? photoPathFromUrl(existing.photo_url)
+      : null;
+  if (oldPath) {
+    const { data: removed, error: removeError } = await supabase.storage
+      .from(PHOTOS_BUCKET)
+      .remove([oldPath]);
+    if (removeError || removed?.length !== 1) {
+      console.error("Failed to delete replaced photo", {
+        path: oldPath,
+        error: removeError?.message ?? "no object deleted",
+      });
+    }
   }
 }
