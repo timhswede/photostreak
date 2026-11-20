@@ -44,8 +44,7 @@
 }
 
 /* Warm neutrals with a single orange accent. Pages use these tokens (via
-   bg-card, text-muted-foreground, bg-brand, ...) rather than raw colors, so
-   light and dark mode stay in step. */
+   bg-card, text-muted-foreground, bg-brand, ...) rather than raw colors. */
 :root {
   --radius: 0.625rem;
 
@@ -71,38 +70,12 @@
   --brand-foreground: #ffffff;
   --brand-subtle: color-mix(in oklch, var(--brand) 10%, transparent);
 
-  --primary: var(--brand);
-  --primary-foreground: var(--brand-foreground);
+  /* A deeper orange for buttons: white text on #ff5028 is only ~3.3:1, while
+     #d9380f reaches 4.6:1 (WCAG AA for small text). */
+  --primary: #d9380f;
+  --primary-foreground: #ffffff;
   --ring: var(--brand);
   --destructive: oklch(0.577 0.245 27.325);
-}
-
-.dark {
-  --background: #141311;
-  --foreground: #f2f1ed;
-  --card: #1c1b18;
-  --card-foreground: #f2f1ed;
-  --popover: #1c1b18;
-  --popover-foreground: #f2f1ed;
-
-  --muted: #2a2924;
-  --muted-foreground: #a3a098;
-  --secondary: #2a2924;
-  --secondary-foreground: #f2f1ed;
-  --accent: #2a2924;
-  --accent-foreground: #f2f1ed;
-
-  --border: #33322d;
-  --input: #3d3c36;
-
-  --brand: #ff6240;
-  --brand-foreground: #ffffff;
-  --brand-subtle: color-mix(in oklch, var(--brand) 16%, transparent);
-
-  --primary: var(--brand);
-  --primary-foreground: var(--brand-foreground);
-  --ring: var(--brand);
-  --destructive: oklch(0.704 0.191 22.216);
 }
 
 @layer base {
