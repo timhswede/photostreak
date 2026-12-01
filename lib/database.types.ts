@@ -48,7 +48,9 @@ export type Database = {
           pending_timezone: string | null
           timezone: string | null
           username: string
+          effective_timezone: string | null
         }
+        ComputedFields: "effective_timezone"
         Insert: {
           created_at?: string
           id: string
@@ -74,16 +76,20 @@ export type Database = {
           id: string
           prompt_description: string | null
           prompt_text: string
+          shuffle_key: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           prompt_description?: string | null
           prompt_text: string
+          shuffle_key?: number
         }
         Update: {
           id?: string
           prompt_description?: string | null
           prompt_text?: string
+          shuffle_key?: number
         }
         Relationships: []
       }
@@ -97,6 +103,7 @@ export type Database = {
           prompt_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           created_at?: string
@@ -138,8 +145,28 @@ export type Database = {
     }
     Functions: {
       effective_timezone: {
-        Args: { p: Database["public"]["Tables"]["profiles"]["Row"] }
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["profiles"]["Row"],
+            Database["public"]["Tables"]["profiles"]["ComputedFields"]
+          >
+        }
         Returns: string
+      }
+      prompt_for: {
+        Args: { p_day: string }
+        Returns: {
+          id: string
+          prompt_description: string | null
+          prompt_text: string
+          shuffle_key: number
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "prompts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       submit_entry: {
         Args: {
@@ -158,7 +185,7 @@ export type Database = {
           next_timezone_at: string
         }[]
       }
-      user_today: { Args: never; Returns: string }
+      user_today: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       [_ in never]: never

@@ -2,26 +2,18 @@
 
 import { DateTime } from "luxon";
 import { Eye } from "lucide-react";
-import { getPrompt } from "@/lib/streak/get-prompt";
 import { useEntries } from "@/lib/streak/hooks/use-entries";
-import { usePrompts } from "@/lib/streak/hooks/use-prompts";
+import { usePromptFor } from "@/lib/streak/hooks/use-prompt-for";
 import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
 
-/**
- * Once today's photo is in, reveals tomorrow's prompt so there's time to
- * look for the shot. Prompts are picked per date, so tomorrow's is known now.
- */
 export function StreakTomorrow({ userId }: { userId: string }) {
   const { today, isLoading } = useStreakClock();
   const entries = useEntries(userId);
-  const prompts = usePrompts();
+  const tomorrow = DateTime.fromISO(today).plus({ days: 1 }).toISODate()!;
+  const { data: prompt } = usePromptFor(isLoading ? null : tomorrow);
 
   const postedToday = entries.data?.some((entry) => entry.entry_date === today);
-  if (isLoading || !postedToday || !prompts.data) return null;
-
-  const tomorrow = DateTime.fromISO(today).plus({ days: 1 }).toISODate()!;
-  const prompt = getPrompt(tomorrow, prompts.data);
-  if (!prompt) return null;
+  if (!postedToday || !prompt) return null;
 
   return (
     <section

@@ -16,7 +16,7 @@ import {
 } from "@/lib/streak/hooks/use-create-entry";
 import { useEntries } from "@/lib/streak/hooks/use-entries";
 import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
-import { useTodaysPrompt } from "@/lib/streak/hooks/use-todays-prompt";
+import { usePromptFor } from "@/lib/streak/hooks/use-prompt-for";
 import { cn } from "@/lib/utils";
 
 // A blob URL only previews if the browser can decode the image, which doubles as
@@ -39,9 +39,11 @@ const stages: Record<UploadStage, { label: string; step: number }> = {
 const CELEBRATION_MS = 3000;
 
 export function StreakUpload({ userId }: { userId: string }) {
-  const { today } = useStreakClock();
-  const { prompt: todaysPrompt, isLoading: isPromptLoading } =
-    useTodaysPrompt(today);
+  const clock = useStreakClock();
+  const today = clock.today;
+  const { data: todaysPrompt, isPending: isPromptLoading } = usePromptFor(
+    clock.isLoading ? null : today,
+  );
   const libraryInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const selectionId = useRef(0);
