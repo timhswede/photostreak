@@ -3,6 +3,7 @@ import { Navbar } from "@/components/navbar";
 import { requireUser } from "@/lib/auth/session";
 import { StreakDate } from "@/components/streak/streak-date";
 import { StreakStatus } from "@/components/streak/streak-status";
+import { StreakTomorrow } from "@/components/streak/streak-tomorrow";
 import { StreakUpload } from "@/components/streak/streak-upload";
 
 export default async function HomePage() {
@@ -14,6 +15,7 @@ export default async function HomePage() {
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-6 pt-2 pb-10 md:px-10">
         <StreakStatus userId={user.id} />
         <StreakUpload userId={user.id} />
+        <StreakTomorrow userId={user.id} />
       </main>
       <Navbar />
     </>
