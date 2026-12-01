@@ -27,13 +27,21 @@ export function StreakGrid({
             type="button"
             onClick={() => onSelect(index)}
             aria-label={`Open photo from ${date.toFormat("DDD")}`}
-            className="group relative aspect-square cursor-pointer overflow-hidden bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+            className="group relative aspect-square cursor-pointer overflow-hidden bg-muted outline-none has-[img:not([data-loaded])]:animate-pulse focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
           >
             <img
               src={entry.photo_url}
               alt=""
               loading="lazy"
-              className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+              ref={(img) => {
+                if (img?.complete && img.naturalWidth > 0) {
+                  img.dataset.loaded = "true";
+                }
+              }}
+              onLoad={(event) => {
+                event.currentTarget.dataset.loaded = "true";
+              }}
+              className="size-full object-cover opacity-0 transition-[opacity,scale] duration-300 group-hover:scale-105 data-loaded:opacity-100 motion-reduce:transition-none"
             />
           </button>
         );
