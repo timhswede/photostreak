@@ -44,6 +44,7 @@ export function useCreateEntry(userId: string) {
         queryClient.invalidateQueries({
           queryKey: streakKeys.entries(userId),
         }),
+        queryClient.invalidateQueries({ queryKey: streakKeys.stats(userId) }),
         queryClient.invalidateQueries({ queryKey: streakKeys.clock }),
       ]);
     },

@@ -2,18 +2,17 @@
 
 import { DateTime } from "luxon";
 import { Eye } from "lucide-react";
-import { useEntries } from "@/lib/streak/hooks/use-entries";
 import { usePromptFor } from "@/lib/streak/hooks/use-prompt-for";
 import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
+import { useStreakStats } from "@/lib/streak/hooks/use-streak-stats";
 
 export function StreakTomorrow({ userId }: { userId: string }) {
   const { today, isLoading } = useStreakClock();
-  const entries = useEntries(userId);
+  const stats = useStreakStats(userId);
   const tomorrow = DateTime.fromISO(today).plus({ days: 1 }).toISODate()!;
   const { data: prompt } = usePromptFor(isLoading ? null : tomorrow);
 
-  const postedToday = entries.data?.some((entry) => entry.entry_date === today);
-  if (!postedToday || !prompt) return null;
+  if (!stats.data?.posted_today || !prompt) return null;
 
   return (
     <section

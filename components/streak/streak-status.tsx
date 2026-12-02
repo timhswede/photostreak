@@ -1,11 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
 import { Flame } from "lucide-react";
 import { StreakCalendarWeek } from "@/components/streak/streak-calendar-week";
-import { calculateStreak } from "@/lib/streak/calculate-streak";
-import { useEntries } from "@/lib/streak/hooks/use-entries";
 import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
+import { useStreakStats } from "@/lib/streak/hooks/use-streak-stats";
 import { cn } from "@/lib/utils";
 
 function timezoneLabel(timezone: string): string {
@@ -59,25 +57,17 @@ const TIERS: (Status & { from: number })[] = [
 
 export function StreakStatus({ userId }: { userId: string }) {
   const clock = useStreakClock();
-  const entries = useEntries(userId);
+  const stats = useStreakStats(userId);
 
-  const { streak, postedToday } = useMemo(() => {
-    const days = (entries.data ?? []).map((entry) => entry.entry_date);
-    return {
-      streak: calculateStreak(days, clock.today),
-      postedToday: days.includes(clock.today),
-    };
-  }, [entries.data, clock.today]);
-
-  if (entries.isError) {
+  if (stats.isError) {
     return (
       <p role="alert" className="text-sm text-destructive">
-        Failed to load your streak: {entries.error.message}
+        Failed to load your streak: {stats.error.message}
       </p>
     );
   }
 
-  if (!entries.data || clock.isLoading) {
+  if (!stats.data || clock.isLoading) {
     return (
       <div
         aria-hidden
@@ -86,6 +76,7 @@ export function StreakStatus({ userId }: { userId: string }) {
     );
   }
 
+  const { current_streak: streak, posted_today: postedToday } = stats.data;
   const minutesLeft = clock.minutesLeftToday;
   const status = postedToday
     ? POSTED

@@ -1,12 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
-import {
-  calculateLongestStreak,
-  calculateStreak,
-} from "@/lib/streak/calculate-streak";
-import { useEntries } from "@/lib/streak/hooks/use-entries";
-import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
+import { useStreakStats } from "@/lib/streak/hooks/use-streak-stats";
 
 function bestRunNote(streak: number, longestStreak: number) {
   if (longestStreak === 0) return "Post today to start your first streak.";
@@ -18,18 +12,30 @@ function bestRunNote(streak: number, longestStreak: number) {
 }
 
 export function ProfileStats({ userId }: { userId: string }) {
-  const { today } = useStreakClock();
-  const entries = useEntries(userId);
+  const stats = useStreakStats(userId);
 
-  const { streak, longestStreak, totalDays } = useMemo(() => {
-    const days = (entries.data ?? []).map((entry) => entry.entry_date);
+  if (stats.isError) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        Failed to load your stats: {stats.error.message}
+      </p>
+    );
+  }
 
-    return {
-      streak: calculateStreak(days, today),
-      longestStreak: calculateLongestStreak(days),
-      totalDays: days.length,
-    };
-  }, [entries.data, today]);
+  if (!stats.data) {
+    return (
+      <div
+        aria-hidden
+        className="h-[15.5rem] animate-pulse rounded-2xl border bg-card"
+      />
+    );
+  }
+
+  const {
+    current_streak: streak,
+    longest_streak: longestStreak,
+    total_days: totalDays,
+  } = stats.data;
 
   return (
     <div className="flex flex-col gap-3">

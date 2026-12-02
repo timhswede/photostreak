@@ -168,6 +168,15 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      streak_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          current_streak: number
+          longest_streak: number
+          posted_today: boolean
+          total_days: number
+        }[]
+      }
       submit_entry: {
         Args: {
           p_caption?: string
