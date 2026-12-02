@@ -9,8 +9,8 @@ import {
   uploadPhoto,
 } from "@/lib/streak/upload-photo";
 
-/** Which step a submission is on, for showing progress. */
-export type UploadStage = "compressing" | "uploading" | "saving";
+export const UPLOAD_STAGES = ["compressing", "uploading", "saving"] as const;
+export type UploadStage = (typeof UPLOAD_STAGES)[number];
 
 export function useCreateEntry(userId: string) {
   const queryClient = useQueryClient();
@@ -34,20 +34,16 @@ export function useCreateEntry(userId: string) {
       try {
         await createEntry(promptId, photoUrl, browserTimezone(), caption);
       } catch (error) {
-        // No entry references the new upload, so don't leave it orphaned.
         await deletePhoto(photoUrl).catch(() => {});
         throw error;
       }
     },
     onSettled: () => setStage(null),
     onSuccess: () => {
-      // Returned so the mutation stays pending until the new entry is loaded,
-      // which keeps the "posted" view from flashing the old photo.
       return Promise.all([
         queryClient.invalidateQueries({
           queryKey: streakKeys.entries(userId),
         }),
-        // Submitting syncs the timezone, which can change the clock.
         queryClient.invalidateQueries({ queryKey: streakKeys.clock }),
       ]);
     },

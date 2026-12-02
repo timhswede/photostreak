@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth/session";
 import { StreakDate } from "@/components/streak/streak-date";
 import { StreakStatus } from "@/components/streak/streak-status";
 import { StreakTomorrow } from "@/components/streak/streak-tomorrow";
-import { StreakUpload } from "@/components/streak/streak-upload";
+import { StreakUpload } from "@/components/streak/upload/streak-upload";
 
 export default async function HomePage() {
   const user = await requireUser();

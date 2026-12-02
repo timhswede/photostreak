@@ -1,16 +1,14 @@
 "use client";
 
 import { DateTime } from "luxon";
-import type { Database } from "@/lib/database.types";
-
-type Entry = Database["public"]["Tables"]["streak_entries"]["Row"];
+import type { Tables } from "@/lib/database.types";
 
 /** Every photo, newest first. `onSelect` gets the photo's index in `entries`. */
 export function StreakGrid({
   entries,
   onSelect,
 }: {
-  entries: Entry[];
+  entries: Tables<"streak_entries">[];
   onSelect: (index: number) => void;
 }) {
   if (!entries.length) {

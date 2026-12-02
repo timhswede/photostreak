@@ -12,10 +12,8 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { Database } from "@/lib/database.types";
+import type { Tables } from "@/lib/database.types";
 import { usePrompts } from "@/lib/streak/hooks/use-prompts";
-
-type Entry = Database["public"]["Tables"]["streak_entries"]["Row"];
 
 const SWIPE_CLOSE_DISTANCE = 120;
 
@@ -25,7 +23,7 @@ export function PhotoViewer({
   userName,
   onClose,
 }: {
-  entries: Entry[];
+  entries: Tables<"streak_entries">[];
   startIndex: number | null;
   userName?: string;
   onClose: () => void;
