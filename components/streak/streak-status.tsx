@@ -19,35 +19,39 @@ function formatTimeLeft(minutes: number): string {
   return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
 }
 
-type Urgency = "calm" | "soon" | "urgent" | "last-call" | "done";
+type Tone = "normal" | "urgent" | "last-call";
+type Status = { tone: Tone; headline: string; body: string };
 
-const tiers: {
-  minMinutesLeft: number;
-  urgency: Urgency;
-  headline: string;
-  body: string;
-}[] = [
+const COUNTDOWN_UNDER_MINUTES = 180;
+
+const POSTED: Status = {
+  tone: "normal",
+  headline: "You showed up today.",
+  body: "Today's photo is in. See you tomorrow.",
+};
+
+const TIERS: (Status & { from: number })[] = [
   {
-    minMinutesLeft: 480,
-    urgency: "calm",
+    from: 480,
+    tone: "normal",
     headline: "You've got time today.",
     body: "Nothing posted yet. The day is still yours.",
   },
   {
-    minMinutesLeft: 180,
-    urgency: "soon",
+    from: COUNTDOWN_UNDER_MINUTES,
+    tone: "normal",
     headline: "Don't leave it too late.",
     body: "Still a few hours to keep the streak alive.",
   },
   {
-    minMinutesLeft: 60,
-    urgency: "urgent",
+    from: 60,
+    tone: "urgent",
     headline: "The day is running out.",
     body: "Get today's photo in before the day ends.",
   },
   {
-    minMinutesLeft: 0,
-    urgency: "last-call",
+    from: 0,
+    tone: "last-call",
     headline: "Last call.",
     body: "Under an hour left. Don't lose your streak!",
   },
@@ -83,16 +87,11 @@ export function StreakStatus({ userId }: { userId: string }) {
   }
 
   const minutesLeft = clock.minutesLeftToday;
-  const tier = postedToday
-    ? {
-        urgency: "done" as const,
-        headline: "You showed up today.",
-        body: "Today's photo is in. See you tomorrow.",
-      }
-    : (tiers.find((t) => minutesLeft >= t.minMinutesLeft) ??
-      tiers[tiers.length - 1]);
-
-  const showCountdown = !postedToday && minutesLeft < 180;
+  const status = postedToday
+    ? POSTED
+    : TIERS.find((tier) => minutesLeft >= tier.from)!;
+  const isLastCall = status.tone === "last-call";
+  const isCountdown = minutesLeft < COUNTDOWN_UNDER_MINUTES;
   const pending = clock.pendingTimezone;
 
   return (
@@ -100,8 +99,8 @@ export function StreakStatus({ userId }: { userId: string }) {
       aria-label="Your streak"
       className={cn(
         "flex flex-col gap-4 rounded-2xl border bg-card p-5 text-card-foreground transition-colors",
-        tier.urgency === "urgent" && "border-brand/40",
-        tier.urgency === "last-call" && "border-brand bg-brand-subtle",
+        status.tone === "urgent" && "border-brand/40",
+        isLastCall && "border-brand bg-brand-subtle",
       )}
     >
       <div className="flex items-start justify-between gap-4">
@@ -109,12 +108,12 @@ export function StreakStatus({ userId }: { userId: string }) {
           <p
             className={cn(
               "text-base font-semibold",
-              tier.urgency === "last-call" && "text-brand",
+              isLastCall && "text-brand",
             )}
           >
-            {tier.headline}
+            {status.headline}
           </p>
-          <p className="text-sm text-muted-foreground">{tier.body}</p>
+          <p className="text-sm text-muted-foreground">{status.body}</p>
         </div>
 
         <div className="flex shrink-0 flex-col items-end">
@@ -137,22 +136,25 @@ export function StreakStatus({ userId }: { userId: string }) {
         </div>
       </div>
 
-      {showCountdown ? (
+      {!postedToday ? (
         <p
+          aria-live={isCountdown ? "polite" : undefined}
           className={cn(
-            "flex items-baseline gap-2",
-            tier.urgency === "last-call" ? "text-brand" : "text-foreground",
+            "flex items-baseline",
+            isCountdown ? "gap-2" : "gap-1",
+            isLastCall ? "text-brand" : "text-foreground",
           )}
-          aria-live="polite"
         >
-          <span className="font-mono text-2xl font-medium tabular-nums">
+          <span
+            className={
+              isCountdown
+                ? "font-mono text-2xl font-medium tabular-nums"
+                : "text-sm text-muted-foreground"
+            }
+          >
             {formatTimeLeft(minutesLeft)}
           </span>
           <span className="text-sm text-muted-foreground">left today</span>
-        </p>
-      ) : !postedToday ? (
-        <p className="text-sm text-muted-foreground">
-          {formatTimeLeft(minutesLeft)} left today
         </p>
       ) : null}
 
