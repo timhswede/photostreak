@@ -23,7 +23,7 @@ export function calculateStreak(days: string[], today: string): number {
 }
 
 export function calculateLongestStreak(days: string[]): number {
-  const sorted = [...new Set(days)].sort();
+  const sorted = [...days].sort();
 
   let longest = 0;
   let run = 0;

@@ -27,7 +27,7 @@ export function ProfileStats({ userId }: { userId: string }) {
     return {
       streak: calculateStreak(days, today),
       longestStreak: calculateLongestStreak(days),
-      totalDays: new Set(days).size,
+      totalDays: days.length,
     };
   }, [entries.data, today]);
 

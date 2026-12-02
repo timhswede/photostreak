@@ -23,9 +23,7 @@ export function StreakCalendar({
   const entries = useEntries(userId);
 
   const { postedDays, oldestDay } = useMemo(() => {
-    const days = [
-      ...new Set((entries.data ?? []).map((entry) => entry.entry_date)),
-    ].sort();
+    const days = (entries.data ?? []).map((entry) => entry.entry_date).sort();
 
     const oldest = days[0] ?? todayKey;
 
