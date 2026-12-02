@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { streakKeys } from "@/lib/streak/query-keys";
 
 export function usePromptFor(day: string | null) {
   return useQuery({
-    queryKey: ["prompts", "for", day],
+    queryKey: streakKeys.promptFor(day),
     queryFn: async () => {
       const { data, error } = await createClient()
         .rpc("prompt_for", { p_day: day! })

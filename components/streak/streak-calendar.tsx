@@ -6,10 +6,31 @@ import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { useEntries } from "@/lib/streak/hooks/use-entries";
 import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
 import { cn } from "@/lib/utils";
-import { StreakLegend } from "@/components/streak/streak-legend";
+
+const LEGEND = [
+  { label: "Posted", swatch: "bg-brand" },
+  { label: "Missed", swatch: "bg-muted" },
+  { label: "Today", swatch: "ring-1 ring-brand ring-inset" },
+];
 
 function dayKey(date: Date): string {
   return DateTime.fromJSDate(date).toISODate()!;
+}
+
+function StreakLegend() {
+  return (
+    <ul className="flex items-center gap-3">
+      {LEGEND.map(({ label, swatch }) => (
+        <li
+          key={label}
+          className="flex items-center gap-1.5 text-xs text-muted-foreground"
+        >
+          <span className={cn("size-2.5 rounded-[0.2rem]", swatch)} />
+          {label}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function StreakCalendar({

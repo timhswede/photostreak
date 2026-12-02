@@ -1,5 +1,7 @@
 import { AuthForm } from "@/components/auth-form";
 import { AuthPage } from "@/components/auth-page";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { updatePassword } from "@/lib/auth/actions";
 import { requireUser } from "@/lib/auth/session";
 
@@ -13,23 +15,30 @@ export default async function Page() {
         title="Choose a new password"
         description="You'll stay logged in on this device."
         action={updatePassword}
-        fields={[
-          {
-            name: "password",
-            label: "New password",
-            type: "password",
-            autoComplete: "new-password",
-          },
-          {
-            name: "confirm",
-            label: "Confirm new password",
-            type: "password",
-            autoComplete: "new-password",
-          },
-        ]}
         submitLabel="Update password"
         pendingLabel="Updating…"
-      />
+      >
+        <Field>
+          <FieldLabel htmlFor="password">New password</FieldLabel>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            required
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="confirm">Confirm new password</FieldLabel>
+          <Input
+            id="confirm"
+            name="confirm"
+            type="password"
+            autoComplete="new-password"
+            required
+          />
+        </Field>
+      </AuthForm>
     </AuthPage>
   );
 }

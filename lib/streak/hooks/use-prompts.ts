@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { streakKeys } from "@/lib/streak/query-keys";
 
 export function usePrompts() {
   return useQuery({
-    queryKey: ["prompts"],
+    queryKey: streakKeys.prompts,
     queryFn: async () => {
       const supabase = createClient();
       const { data, error } = await supabase.from("prompts").select("*");

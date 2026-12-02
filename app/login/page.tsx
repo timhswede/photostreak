@@ -1,5 +1,8 @@
+import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { AuthPage } from "@/components/auth-page";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { login } from "@/lib/auth/actions";
 
 export default async function Page({
@@ -15,25 +18,39 @@ export default async function Page({
         title="Welcome back"
         description="Log in to keep your streak going."
         action={login}
-        fields={[
-          {
-            name: "email",
-            label: "Email",
-            type: "email",
-            autoComplete: "email",
-            placeholder: "you@example.com",
-          },
-          {
-            name: "password",
-            label: "Password",
-            type: "password",
-            autoComplete: "current-password",
-            aside: { href: "/forgot-password", label: "Forgot password?" },
-          },
-        ]}
         submitLabel="Log in"
         pendingLabel="Logging in…"
-      />
+      >
+        <Field>
+          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            required
+          />
+        </Field>
+        <Field>
+          <div className="flex items-center">
+            <FieldLabel htmlFor="password">Password</FieldLabel>
+            <Link
+              href="/forgot-password"
+              className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
+        </Field>
+      </AuthForm>
     </AuthPage>
   );
 }

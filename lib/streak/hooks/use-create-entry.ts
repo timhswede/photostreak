@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createEntry } from "@/lib/streak/actions/create-entry";
+import { createEntry } from "@/lib/streak/actions";
 import { browserTimezone } from "@/lib/streak/hooks/use-streak-clock";
 import { streakKeys } from "@/lib/streak/query-keys";
 import {
