@@ -7,15 +7,17 @@ const COMPRESSION_OPTIONS = {
   maxWidthOrHeight: 1920,
   initialQuality: 0.8,
   useWebWorker: true,
+  preserveExif: false,
 };
 
 export async function compressPhoto(file: File): Promise<File> {
-  if (!file.type.startsWith("image/")) return file;
-  try {
-    return await imageCompression(file, COMPRESSION_OPTIONS);
-  } catch {
-    return file;
+  const compressed = await imageCompression(file, COMPRESSION_OPTIONS).catch(
+    () => null,
+  );
+  if (!compressed || compressed === file) {
+    throw new Error("Couldn't prepare this photo. Try a different one.");
   }
+  return compressed;
 }
 
 export async function uploadPhoto(compressed: File, userId: string) {
