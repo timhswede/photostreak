@@ -41,6 +41,7 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
+          avatar_path: string | null
           created_at: string
           id: string
           pending_effective_at: string | null
@@ -51,6 +52,7 @@ export type Database = {
         }
         ComputedFields: "effective_timezone"
         Insert: {
+          avatar_path?: string | null
           created_at?: string
           id: string
           pending_effective_at?: string | null
@@ -59,6 +61,7 @@ export type Database = {
           username: string
         }
         Update: {
+          avatar_path?: string | null
           created_at?: string
           id?: string
           pending_effective_at?: string | null

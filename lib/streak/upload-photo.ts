@@ -14,19 +14,31 @@ const COMPRESSION_OPTIONS = {
   fileType: PHOTO_TYPE,
 };
 
-export async function compressPhoto(file: File): Promise<File> {
-  const compressed = await imageCompression(file, COMPRESSION_OPTIONS).catch(
-    () => null,
-  );
+/** `maxSize` caps the longer side, in pixels. */
+export async function compressPhoto(
+  file: File,
+  maxSize = COMPRESSION_OPTIONS.maxWidthOrHeight,
+): Promise<File> {
+  const compressed = await imageCompression(file, {
+    ...COMPRESSION_OPTIONS,
+    maxWidthOrHeight: maxSize,
+  }).catch(() => null);
   if (!compressed || compressed === file || compressed.type !== PHOTO_TYPE) {
     throw new Error("Couldn't prepare this photo. Try a different one.");
   }
   return compressed;
 }
 
-/** Uploads to the user's folder and returns the storage path. */
-export async function uploadPhoto(compressed: File, userId: string) {
-  const path = `${userId}/${crypto.randomUUID()}.jpg`;
+/**
+ * Uploads to the user's folder and returns the storage path. `prefix` starts
+ * the file name, e.g. "avatar-".
+ */
+export async function uploadPhoto(
+  compressed: File,
+  userId: string,
+  prefix = "",
+) {
+  const path = `${userId}/${prefix}${crypto.randomUUID()}.jpg`;
 
   const { error } = await createClient()
     .storage.from(PHOTOS_BUCKET)

@@ -98,3 +98,34 @@ export async function logout() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+export async function updateEmail(
+  prevState: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { error: "Enter a valid email address." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "You're signed out. Sign in and try again." };
+  if (email.toLowerCase() === user.email?.toLowerCase()) {
+    return { error: "That's already your email." };
+  }
+
+  // The address only changes once the confirmation link is opened; until
+  // then the account keeps using the current one.
+  const { error } = await supabase.auth.updateUser(
+    { email },
+    { emailRedirectTo: await callbackUrl("/account") },
+  );
+  if (error) return { error: error.message };
+
+  return {
+    message: `Check ${email} for a link to confirm the change. You may also need to confirm from your current email.`,
+  };
+}

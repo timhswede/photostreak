@@ -15,7 +15,7 @@ export default async function AccountPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("username")
+    .select("username, avatar_path")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -26,7 +26,12 @@ export default async function AccountPage() {
     <>
       <Header aside={<StreakDate />} />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-6 pt-2 pb-10 md:px-10">
-        <ProfileHeader username={username} />
+        <ProfileHeader
+          userId={user.id}
+          username={username}
+          email={email}
+          avatarPath={profile?.avatar_path ?? null}
+        />
         <ProfileStats userId={user.id} />
         <ProfileActivity userId={user.id} userName={username} />
       </main>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { Settings } from "lucide-react";
 import { LogoutButton } from "@/components/logout-button";
+import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,11 +14,26 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { logout } from "@/lib/auth/actions";
-import { updateUsername, type ProfileState } from "@/lib/profile/actions";
+import { logout, updateEmail } from "@/lib/auth/actions";
+import { updateAvatar, updateUsername } from "@/lib/profile/actions";
 import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
+import {
+  compressPhoto,
+  deletePhoto,
+  uploadPhoto,
+} from "@/lib/streak/upload-photo";
 
-export function ProfileSettings({ username }: { username: string }) {
+export function ProfileSettings({
+  userId,
+  username,
+  email,
+  avatarPath,
+}: {
+  userId: string;
+  username: string;
+  email: string;
+  avatarPath: string | null;
+}) {
   return (
     <Dialog>
       <DialogTrigger
@@ -39,17 +55,38 @@ export function ProfileSettings({ username }: { username: string }) {
             Settings
           </DialogTitle>
           <DialogDescription className="sr-only">
-            Username, timezone and account settings.
+            Profile picture, email, username and timezone.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col divide-y">
+          <AvatarPicker
+            userId={userId}
+            username={username}
+            avatarPath={avatarPath}
+          />
+          <Section title="Email">
+            <FieldForm
+              action={updateEmail}
+              value={email}
+              name="email"
+              label="Email"
+              type="email"
+              autoComplete="email"
+            />
+          </Section>
           <Section title="Username">
-            <UsernameForm username={username} />
+            <FieldForm
+              action={updateUsername}
+              value={username}
+              name="username"
+              label="Username"
+              autoComplete="username"
+            />
           </Section>
           <Section title="Timezone">
             <TimezoneInfo />
           </Section>
-          <Section title="Account">
+          <Section title="Sign out">
             <form action={logout}>
               <LogoutButton />
             </form>
@@ -75,20 +112,171 @@ function Section({
   );
 }
 
-function UsernameForm({ username }: { username: string }) {
-  const [state, formAction, pending] = useActionState<ProfileState, FormData>(
-    updateUsername,
-    undefined,
+/** The current profile photo, with a menu to upload a new one or remove it. */
+function AvatarPicker({
+  userId,
+  username,
+  avatarPath,
+}: {
+  userId: string;
+  username: string;
+  avatarPath: string | null;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  async function run(task: () => Promise<void>) {
+    setPending(true);
+    setError(null);
+    try {
+      await task();
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Couldn't change your photo. Try again.",
+      );
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const upload = (file: File) =>
+    run(async () => {
+      const compressed = await compressPhoto(file, 512);
+      const path = await uploadPhoto(compressed, userId, "avatar-");
+      const result = await updateAvatar(path);
+      if (result.error) {
+        await deletePhoto(path).catch(() => {});
+        throw new Error(result.error);
+      }
+    });
+
+  const remove = () =>
+    run(async () => {
+      const result = await updateAvatar(null);
+      if (result.error) throw new Error(result.error);
+    });
+
+  return (
+    <section className="flex flex-col gap-2 px-6 py-5">
+      <div className="flex items-center gap-4">
+        <ProfileAvatar
+          username={username}
+          avatarPath={avatarPath}
+          className={pending ? "animate-pulse" : undefined}
+        />
+        <p className="min-w-0 flex-1 text-sm font-medium">Profile picture</p>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending}
+          onClick={() => setMenuOpen(true)}
+        >
+          {pending ? "Saving…" : "Change photo"}
+        </Button>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            // Clear it so picking the same file again still fires onChange.
+            event.target.value = "";
+            if (file) void upload(file);
+          }}
+        />
+      </div>
+      <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
+        <DialogContent
+          showCloseButton={false}
+          className="gap-0 overflow-hidden p-0 sm:max-w-xs"
+        >
+          <DialogTitle className="px-6 py-5 text-center text-base font-semibold">
+            Change profile photo
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Upload a new profile photo or remove the current one.
+          </DialogDescription>
+          <div className="flex flex-col divide-y border-t text-sm">
+            <button
+              type="button"
+              className="py-3.5 font-semibold text-primary hover:bg-muted"
+              onClick={() => {
+                // Open the picker inside the click: browsers block it later.
+                inputRef.current?.click();
+                setMenuOpen(false);
+              }}
+            >
+              Upload photo
+            </button>
+            {avatarPath ? (
+              <button
+                type="button"
+                className="py-3.5 font-semibold text-destructive hover:bg-muted"
+                onClick={() => {
+                  setMenuOpen(false);
+                  void remove();
+                }}
+              >
+                Remove current photo
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="py-3.5 hover:bg-muted"
+              onClick={() => setMenuOpen(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </section>
   );
+}
+
+type FormState = { error?: string; message?: string } | undefined;
+
+/** One input with a Save button, for a single account field. */
+function FieldForm({
+  action,
+  value,
+  name,
+  label,
+  type = "text",
+  autoComplete,
+}: {
+  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  value: string;
+  name: string;
+  label: string;
+  type?: string;
+  autoComplete?: string;
+}) {
+  const [state, formAction, pending] = useActionState(action, undefined);
 
   return (
     <form action={formAction} className="flex flex-col gap-2">
       <div className="flex gap-2">
         <Input
-          name="username"
-          defaultValue={username}
-          aria-label="Username"
-          autoComplete="username"
+          // A new input when the saved value changes: Base UI warns if an
+          // uncontrolled input's defaultValue changes after mounting.
+          key={value}
+          name={name}
+          type={type}
+          defaultValue={value}
+          aria-label={label}
+          autoComplete={autoComplete}
           autoCapitalize="none"
           spellCheck={false}
           required
