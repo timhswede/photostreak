@@ -150,6 +150,10 @@ export type Database = {
         }
         Returns: string
       }
+      orphaned_photos: {
+        Args: { p_limit?: number; p_older_than?: string }
+        Returns: string[]
+      }
       prompt_for: {
         Args: { p_day: string }
         Returns: {
