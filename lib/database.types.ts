@@ -43,7 +43,6 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          longest_streak: number | null
           pending_effective_at: string | null
           pending_timezone: string | null
           timezone: string | null
@@ -54,7 +53,6 @@ export type Database = {
         Insert: {
           created_at?: string
           id: string
-          longest_streak?: number | null
           pending_effective_at?: string | null
           pending_timezone?: string | null
           timezone?: string | null
@@ -63,7 +61,6 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          longest_streak?: number | null
           pending_effective_at?: string | null
           pending_timezone?: string | null
           timezone?: string | null
