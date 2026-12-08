@@ -29,12 +29,18 @@ export function useCreateEntry(userId: string) {
       setStage("compressing");
       const compressed = await compressPhoto(file);
       setStage("uploading");
-      const photoUrl = await uploadPhoto(compressed, userId);
+      const photoPath = await uploadPhoto(compressed, userId);
       setStage("saving");
       try {
-        await createEntry(promptId, photoUrl, browserTimezone(), caption);
+        const result = await createEntry(
+          promptId,
+          photoPath,
+          browserTimezone(),
+          caption,
+        );
+        if (result.error) throw new Error(result.error);
       } catch (error) {
-        await deletePhoto(photoUrl).catch(() => {});
+        await deletePhoto(photoPath).catch(() => {});
         throw error;
       }
     },

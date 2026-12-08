@@ -99,7 +99,7 @@ export type Database = {
           created_at: string
           entry_date: string
           id: string
-          photo_url: string
+          photo_path: string
           prompt_id: string | null
           user_id: string
         }
@@ -109,7 +109,7 @@ export type Database = {
           created_at?: string
           entry_date: string
           id?: string
-          photo_url: string
+          photo_path: string
           prompt_id?: string | null
           user_id: string
         }
@@ -118,7 +118,7 @@ export type Database = {
           created_at?: string
           entry_date?: string
           id?: string
-          photo_url?: string
+          photo_path?: string
           prompt_id?: string | null
           user_id?: string
         }
@@ -180,7 +180,7 @@ export type Database = {
       submit_entry: {
         Args: {
           p_caption?: string
-          p_photo_url: string
+          p_photo_path: string
           p_prompt_id?: string
           p_timezone: string
         }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Tables } from "@/lib/database.types";
+import { photoUrl } from "@/lib/streak/photo-path";
 
 const CELEBRATION_MS = 3000;
 
@@ -28,7 +29,7 @@ export function PostedPhoto({
     <>
       <div className="relative overflow-hidden rounded-xl">
         <img
-          src={entry.photo_url}
+          src={photoUrl(entry.photo_path)}
           alt="Today's photo"
           className="block w-full object-cover"
         />

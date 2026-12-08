@@ -93,7 +93,7 @@ export function StreakUpload({ userId }: { userId: string }) {
         />
       ) : todaysEntry ? (
         <PostedPhoto
-          key={todaysEntry.photo_url}
+          key={todaysEntry.photo_path}
           entry={todaysEntry}
           celebrate={justPosted}
           onReplace={picker.openLibrary}

@@ -2,6 +2,7 @@
 
 import { DateTime } from "luxon";
 import type { Tables } from "@/lib/database.types";
+import { photoUrl } from "@/lib/streak/photo-path";
 
 /** Every photo, newest first. `onSelect` gets the photo's index in `entries`. */
 export function StreakGrid({
@@ -28,7 +29,7 @@ export function StreakGrid({
             className="group relative aspect-square cursor-pointer overflow-hidden bg-muted outline-none has-[img:not([data-loaded])]:animate-pulse focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
           >
             <img
-              src={entry.photo_url}
+              src={photoUrl(entry.photo_path)}
               alt=""
               loading="lazy"
               ref={(img) => {

@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Tables } from "@/lib/database.types";
+import { photoUrl } from "@/lib/streak/photo-path";
 import { usePrompts } from "@/lib/streak/hooks/use-prompts";
 
 const SWIPE_CLOSE_DISTANCE = 120;
@@ -162,7 +163,7 @@ export function PhotoViewer({
                   <div className="flex h-full flex-col sm:flex-row">
                     <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center">
                       <img
-                        src={entry.photo_url}
+                        src={photoUrl(entry.photo_path)}
                         alt={entry.caption ?? ""}
                         className="max-h-full max-w-full object-contain"
                       />
