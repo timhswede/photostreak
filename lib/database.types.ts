@@ -172,10 +172,6 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      set_caption: {
-        Args: { p_caption?: string; p_entry_id: string }
-        Returns: undefined
-      }
       streak_stats: {
         Args: Record<PropertyKey, never>
         Returns: {

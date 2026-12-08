@@ -1,4 +1,11 @@
 -- ---------------------------------------------------------------------------
+-- Extensions
+-- ---------------------------------------------------------------------------
+
+create extension if not exists pg_cron;
+create extension if not exists pg_net with schema extensions;
+
+-- ---------------------------------------------------------------------------
 -- Tables
 -- ---------------------------------------------------------------------------
 
@@ -10,8 +17,13 @@ create table public.profiles (
   -- A timezone switch scheduled for when the current day ends.
   pending_timezone text,
   pending_effective_at timestamptz,
+  -- Profile photo in the user's photos folder: {user_id}/avatar-{uuid}.jpg.
+  avatar_path text,
   constraint profiles_pending_timezone_pair
-    check ((pending_timezone is null) = (pending_effective_at is null))
+    check ((pending_timezone is null) = (pending_effective_at is null)),
+  -- Users set this column directly, so only allow their own avatar files.
+  constraint profiles_avatar_path_own
+    check (avatar_path ~ ('^' || id::text || '/avatar-[0-9a-f-]{36}\.jpg$'))
 );
 
 create table public.prompts (
@@ -36,6 +48,9 @@ create table public.streak_entries (
   constraint streak_entries_photo_path_own_folder
     check (photo_path ~ ('^' || user_id::text || '/[^/]+$'))
 );
+
+-- For the orphaned photo cleanup.
+create index streak_entries_photo_path_idx on public.streak_entries (photo_path);
 
 -- ---------------------------------------------------------------------------
 -- Functions
@@ -238,13 +253,62 @@ as $$
   group by today.day;
 $$;
 
+create function public.set_caption(p_entry_id uuid, p_caption text default null)
+  returns void
+  language plpgsql security definer
+  set search_path = ''
+as $$
+declare
+  v_caption text := nullif(btrim(p_caption), '');
+begin
+  if auth.uid() is null then
+    raise exception 'Not authenticated' using errcode = '28000';
+  end if;
+
+  if char_length(v_caption) > 500 then
+    raise exception 'Captions can be up to 500 characters.' using errcode = '22023';
+  end if;
+
+  update public.streak_entries e
+  set caption = v_caption
+  where e.id = p_entry_id and e.user_id = auth.uid();
+
+  if not found then
+    raise exception 'Photo not found' using errcode = 'P0002';
+  end if;
+end;
+$$;
+
+-- Photos in the bucket that no entry or profile uses. Called by the
+-- cleanup-orphan-photos edge function with the service role.
+create function public.orphaned_photos(
+  p_older_than interval default interval '1 day',
+  p_limit integer default 1000
+) returns setof text
+  language sql stable
+  set search_path = ''
+as $$
+  select o.name
+  from storage.objects o
+  where o.bucket_id = 'photos'
+    and o.created_at < now() - p_older_than
+    and not exists (
+      select 1 from public.streak_entries e where e.photo_path = o.name
+    )
+    and not exists (
+      select 1 from public.profiles p where p.avatar_path = o.name
+    )
+  order by o.created_at
+  limit p_limit;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- Privileges
 -- ---------------------------------------------------------------------------
 
--- Users may only change their username.
+-- Users may only change their username and profile photo.
 revoke update on public.profiles from anon, authenticated;
-grant update (username) on public.profiles to authenticated;
+grant update (username, avatar_path) on public.profiles to authenticated;
 
 -- Signed-in users only.
 revoke all on function
@@ -253,8 +317,13 @@ revoke all on function
   public.sync_timezone(text),
   public.prompt_for(date),
   public.submit_entry(text, text, uuid, text),
+  public.set_caption(uuid, text),
   public.streak_stats()
 from public, anon;
+
+-- Service role only.
+revoke all on function public.orphaned_photos(interval, integer)
+from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Row Level Security
@@ -276,7 +345,8 @@ create policy "Prompts are readable" on public.prompts
   for select to anon, authenticated
   using (true);
 
--- No INSERT/UPDATE policies: entries are written only through submit_entry.
+-- No INSERT/UPDATE policies: entries are written only through submit_entry
+-- and set_caption.
 create policy "Signed-in users read entries" on public.streak_entries
   for select to authenticated
   using (true);
@@ -306,3 +376,25 @@ create policy "Users manage own photos" on storage.objects
 create policy "Users delete own photos" on storage.objects
   for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- ---------------------------------------------------------------------------
+-- Nightly orphaned photo cleanup (4am UTC)
+-- ---------------------------------------------------------------------------
+
+-- Needs the project_url and cleanup_secret vault secrets.
+select cron.schedule(
+  'cleanup-orphan-photos',
+  '0 4 * * *',
+  $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url')
+           || '/functions/v1/cleanup-orphan-photos',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'cleanup_secret')
+    ),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 60000
+  );
+  $$
+);

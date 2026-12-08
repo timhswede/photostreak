@@ -62,11 +62,23 @@ export async function updateCaption(
 ): Promise<{ error?: string }> {
   const supabase = await createClient();
 
-  const { error } = await supabase.rpc("set_caption", {
-    p_entry_id: entryId,
-    p_caption: caption.trim() || undefined,
-  });
-  return error ? { error: error.message } : {};
+  // Users may only update the caption column, and only on their own entries.
+  const { data: updated, error } = await supabase
+    .from("streak_entries")
+    .update({ caption: caption.trim() || null })
+    .eq("id", entryId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    return {
+      error:
+        error.code === "23514"
+          ? "Captions can be up to 500 characters."
+          : error.message,
+    };
+  }
+  return updated ? {} : { error: "Photo not found." };
 }
 
 /**
