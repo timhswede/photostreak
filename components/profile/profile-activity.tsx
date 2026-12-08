@@ -49,6 +49,7 @@ export function ProfileActivity({
         entries={list}
         startIndex={openIndex}
         userName={userName}
+        editable
         onClose={() => setOpenIndex(null)}
       />
     </>

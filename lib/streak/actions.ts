@@ -54,3 +54,51 @@ async function deleteReplacedPhoto(
     });
   }
 }
+
+/** Changes the caption of one of the user's entries (empty clears it). */
+export async function updateCaption(
+  entryId: string,
+  caption: string,
+): Promise<{ error?: string }> {
+  const supabase = await createClient();
+
+  const { error } = await supabase.rpc("set_caption", {
+    p_entry_id: entryId,
+    p_caption: caption.trim() || undefined,
+  });
+  return error ? { error: error.message } : {};
+}
+
+/**
+ * Deletes one of the user's entries and its photo. The bucket is public, so
+ * the file is removed right away rather than left for the nightly orphan
+ * cleanup, which stays as the backstop if this removal fails.
+ */
+export async function deleteEntry(
+  entryId: string,
+): Promise<{ error?: string }> {
+  const supabase = await createClient();
+
+  // RLS limits this to the user's own entries; another user's id matches
+  // nothing and comes back empty.
+  const { data: deleted, error } = await supabase
+    .from("streak_entries")
+    .delete()
+    .eq("id", entryId)
+    .select("photo_path")
+    .maybeSingle();
+  if (error) return { error: error.message };
+  if (!deleted) return { error: "Photo not found." };
+
+  const { data: removed, error: removeError } = await supabase.storage
+    .from(PHOTOS_BUCKET)
+    .remove([deleted.photo_path]);
+  if (removeError || removed?.length !== 1) {
+    console.error("Failed to delete photo of deleted entry", {
+      path: deleted.photo_path,
+      error: removeError?.message ?? "no object deleted",
+    });
+  }
+
+  return {};
+}

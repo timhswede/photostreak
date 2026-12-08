@@ -5,6 +5,11 @@ import { DateTime } from "luxon";
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { Keyboard } from "swiper/modules";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
+import {
+  DeleteEntryDialog,
+  EntryCaption,
+  EntryMenu,
+} from "@/components/streak/photo-controls";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,11 +27,13 @@ export function PhotoViewer({
   entries,
   startIndex,
   userName,
+  editable = false,
   onClose,
 }: {
   entries: Tables<"streak_entries">[];
   startIndex: number | null;
   userName?: string;
+  editable?: boolean;
   onClose: () => void;
 }) {
   const prompts = usePrompts();
@@ -37,6 +44,8 @@ export function PhotoViewer({
   const [activeIndex, setActiveIndex] = useState(startIndex ?? 0);
   const [openedAt, setOpenedAt] = useState(startIndex);
   const [dragY, setDragY] = useState(0);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const isVerticalDrag = useRef(false);
 
@@ -113,8 +122,6 @@ export function PhotoViewer({
           <XIcon />
         </DialogClose>
 
-        {/* Arrows sit at the screen edges, only where there's a mouse;
-            touch screens swipe. */}
         <Button
           type="button"
           variant="ghost"
@@ -142,7 +149,6 @@ export function PhotoViewer({
           <Swiper
             modules={[Keyboard]}
             keyboard
-            // Re-measure once the dialog has finished opening and sizing.
             observer
             observeParents
             initialSlide={startIndex}
@@ -169,21 +175,29 @@ export function PhotoViewer({
                       />
                     </div>
                     <div className="flex flex-col gap-3 overflow-y-auto p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:w-72 sm:shrink-0 sm:border-l sm:border-neutral-200 sm:pt-6">
-                      <div className="flex flex-col gap-0.5">
-                        {userName ? (
-                          <p className="text-sm font-semibold">{userName}</p>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-col gap-0.5">
+                          {userName ? (
+                            <p className="text-sm font-semibold">{userName}</p>
+                          ) : null}
+                          <p className="text-xs text-neutral-500">
+                            {DateTime.fromISO(entry.entry_date).toFormat(
+                              "cccc, LLLL d, yyyy",
+                            )}
+                          </p>
+                        </div>
+                        {editable ? (
+                          <EntryMenu
+                            onEdit={() => setEditingId(entry.id)}
+                            onDelete={() => setDeletingId(entry.id)}
+                          />
                         ) : null}
-                        <p className="text-xs text-neutral-500">
-                          {DateTime.fromISO(entry.entry_date).toFormat(
-                            "cccc, LLLL d, yyyy",
-                          )}
-                        </p>
                       </div>
-                      {entry.caption ? (
-                        <p className="text-sm whitespace-pre-line">
-                          {entry.caption}
-                        </p>
-                      ) : null}
+                      <EntryCaption
+                        entry={entry}
+                        editing={editingId === entry.id}
+                        onDone={() => setEditingId(null)}
+                      />
                       {prompt ? (
                         <div className="flex flex-col gap-1">
                           <p className="text-[0.6875rem] leading-4 font-medium tracking-widest text-neutral-500 uppercase">
@@ -206,6 +220,17 @@ export function PhotoViewer({
             })}
           </Swiper>
         ) : null}
+
+        <DeleteEntryDialog
+          entry={entries.find((entry) => entry.id === deletingId) ?? null}
+          onOpenChange={(open) => {
+            if (!open) setDeletingId(null);
+          }}
+          onDeleted={() => {
+            setDeletingId(null);
+            onClose();
+          }}
+        />
       </DialogContent>
     </Dialog>
   );
