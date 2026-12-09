@@ -33,7 +33,11 @@ export default async function AccountPage() {
           avatarPath={profile?.avatar_path ?? null}
         />
         <ProfileStats userId={user.id} />
-        <ProfileActivity userId={user.id} userName={username} />
+        <ProfileActivity
+          userId={user.id}
+          userName={username}
+          avatarPath={profile?.avatar_path ?? null}
+        />
       </main>
       <Navbar />
     </>

@@ -9,9 +9,11 @@ import { useEntries } from "@/lib/streak/hooks/use-entries";
 export function ProfileActivity({
   userId,
   userName,
+  avatarPath,
 }: {
   userId: string;
   userName: string;
+  avatarPath: string | null;
 }) {
   const entries = useEntries(userId);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -49,6 +51,7 @@ export function ProfileActivity({
         entries={list}
         startIndex={openIndex}
         userName={userName}
+        avatarPath={avatarPath}
         editable
         onClose={() => setOpenIndex(null)}
       />

@@ -26,8 +26,6 @@ import {
 
 type Entry = Tables<"streak_entries">;
 
-// With the swiper-no-swiping class, keeps touches inside these controls from
-// sliding photos or triggering the viewer's swipe-down-to-close.
 const stopTouch = (event: React.TouchEvent) => event.stopPropagation();
 
 export function EntryMenu({
@@ -44,10 +42,10 @@ export function EntryMenu({
           <Button
             type="button"
             variant="ghost"
-            size="icon-sm"
+            size="icon-lg"
             aria-label="Photo options"
             onTouchStart={stopTouch}
-            className="swiper-no-swiping rounded-full text-neutral-900 hover:bg-black/5"
+            className="swiper-no-swiping -mr-2 rounded-full text-foreground hover:bg-black/5"
           />
         }
       >
@@ -67,20 +65,41 @@ export function EntryMenu({
   );
 }
 
-/** The caption, or an inline editor for it while `editing`. */
 export function EntryCaption({
   entry,
+  userName,
   editing,
+  onEdit,
   onDone,
 }: {
   entry: Entry;
+  userName?: string;
   editing: boolean;
+  onEdit?: () => void;
   onDone: () => void;
 }) {
   if (editing) return <CaptionEditor entry={entry} onDone={onDone} />;
 
-  return entry.caption ? (
-    <p className="text-sm whitespace-pre-line">{entry.caption}</p>
+  if (entry.caption) {
+    return (
+      <p className="text-sm leading-relaxed break-words whitespace-pre-line text-foreground">
+        {userName ? (
+          <span className="mr-1.5 font-semibold">{userName}</span>
+        ) : null}
+        {entry.caption}
+      </p>
+    );
+  }
+
+  return onEdit ? (
+    <button
+      type="button"
+      onClick={onEdit}
+      onTouchStart={stopTouch}
+      className="swiper-no-swiping rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      Add a caption…
+    </button>
   ) : null;
 }
 
@@ -111,11 +130,13 @@ function CaptionEditor({
         onChange={(event) => setDraft(event.target.value)}
         aria-label="Caption"
         placeholder="Add a caption"
-        rows={3}
         maxLength={500}
         autoFocus
+        onFocus={(event) =>
+          event.currentTarget.scrollIntoView({ block: "nearest" })
+        }
         disabled={update.isPending}
-        className="w-full resize-none rounded-xl border border-neutral-200 bg-transparent px-3 py-2 text-sm outline-none placeholder:text-neutral-400 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
+        className="field-sizing-content max-h-40 min-h-20 w-full resize-none rounded-xl border border-border bg-transparent px-3 py-2 text-sm leading-relaxed outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
       />
       {update.isError ? (
         <p role="alert" className="text-xs text-destructive">
@@ -143,11 +164,11 @@ function CaptionEditor({
 
 export function DeleteEntryDialog({
   entry,
-  onOpenChange,
+  onCancel,
   onDeleted,
 }: {
   entry: Entry | null;
-  onOpenChange: (open: boolean) => void;
+  onCancel: () => void;
   onDeleted: () => void;
 }) {
   const remove = useDeleteEntry();
@@ -156,9 +177,9 @@ export function DeleteEntryDialog({
     <AlertDialog
       open={entry !== null}
       onOpenChange={(open) => {
-        if (remove.isPending) return;
-        if (!open) remove.reset();
-        onOpenChange(open);
+        if (open || remove.isPending) return;
+        remove.reset();
+        onCancel();
       }}
     >
       <AlertDialogContent size="sm" onTouchStart={stopTouch}>

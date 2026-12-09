@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { DateTime } from "luxon";
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react";
-import { Keyboard } from "swiper/modules";
+import { Keyboard, Virtual } from "swiper/modules";
 import { Swiper, SwiperSlide, type SwiperClass } from "swiper/react";
+import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import {
   DeleteEntryDialog,
   EntryCaption,
@@ -19,26 +20,46 @@ import {
 } from "@/components/ui/dialog";
 import type { Tables } from "@/lib/database.types";
 import { photoUrl } from "@/lib/streak/photo-path";
+import { cn } from "@/lib/utils";
 import { usePrompts } from "@/lib/streak/hooks/use-prompts";
 
+type Entry = Tables<"streak_entries">;
+type Prompt = Tables<"prompts">;
+
 const SWIPE_CLOSE_DISTANCE = 120;
+
+const ARROWS = [
+  {
+    label: "Previous photo",
+    Icon: ChevronLeftIcon,
+    side: "left-[calc(1rem_-_50vw_+_50%)]",
+  },
+  {
+    label: "Next photo",
+    Icon: ChevronRightIcon,
+    side: "right-[calc(1rem_-_50vw_+_50%)]",
+  },
+] as const;
 
 export function PhotoViewer({
   entries,
   startIndex,
   userName,
+  avatarPath = null,
   editable = false,
   onClose,
 }: {
-  entries: Tables<"streak_entries">[];
+  entries: Entry[];
   startIndex: number | null;
   userName?: string;
+  avatarPath?: string | null;
   editable?: boolean;
   onClose: () => void;
 }) {
   const prompts = usePrompts();
-  const promptById = new Map(
-    (prompts.data ?? []).map((prompt) => [prompt.id, prompt]),
+  const promptById = useMemo(
+    () => new Map((prompts.data ?? []).map((prompt) => [prompt.id, prompt])),
+    [prompts.data],
   );
   const swiperRef = useRef<SwiperClass | null>(null);
   const [activeIndex, setActiveIndex] = useState(startIndex ?? 0);
@@ -53,6 +74,8 @@ export function PhotoViewer({
     setOpenedAt(startIndex);
     if (startIndex !== null) setActiveIndex(startIndex);
     setDragY(0);
+    setEditingId(null);
+    setDeletingId(null);
   }
 
   function handleTouchStart(event: React.TouchEvent) {
@@ -92,7 +115,7 @@ export function PhotoViewer({
       <DialogContent
         showCloseButton={false}
         overlayClassName="bg-black/70"
-        className="h-svh w-screen max-w-none gap-0 rounded-none bg-white p-0 text-neutral-900 ring-0 sm:h-[min(80svh,44rem)] sm:max-w-4xl"
+        className="h-dvh w-screen max-w-none gap-0 rounded-none bg-white p-0 text-neutral-900 ring-0 sm:h-[min(80svh,44rem)] sm:max-w-4xl"
         style={{
           translate: dragY > 0 ? `-50% calc(-50% + ${dragY}px)` : undefined,
           opacity: dragY > 0 ? Math.max(0.4, 1 - dragY / 400) : undefined,
@@ -115,117 +138,84 @@ export function PhotoViewer({
               variant="ghost"
               size="icon-lg"
               aria-label="Close"
-              className="absolute top-3 right-[calc(0.75rem_-_50vw_+_50%)] z-20 rounded-full active:translate-y-0! text-neutral-900 hover:bg-black/5 sm:top-[calc(0.75rem_-_50svh_+_50%)] sm:text-white sm:hover:bg-white/10 sm:hover:text-white"
+              className="absolute top-3 right-[calc(0.75rem_-_50vw_+_50%)] z-20 rounded-full bg-white/80 text-neutral-900 backdrop-blur-sm active:translate-y-0! hover:bg-white sm:top-[calc(0.75rem_-_50svh_+_50%)] sm:bg-transparent sm:text-white sm:backdrop-blur-none sm:hover:bg-white/10 sm:hover:text-white"
             />
           }
         >
           <XIcon />
         </DialogClose>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-lg"
-          aria-label="Previous photo"
-          disabled={activeIndex === 0}
-          onClick={() => swiperRef.current?.slidePrev()}
-          className="absolute top-[calc(50%_-_1.25rem)] left-[calc(1rem_-_50vw_+_50%)] z-20 hidden rounded-full active:translate-y-0! bg-white text-neutral-900 shadow-md hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-0 pointer-fine:inline-flex"
-        >
-          <ChevronLeftIcon />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-lg"
-          aria-label="Next photo"
-          disabled={activeIndex === entries.length - 1}
-          onClick={() => swiperRef.current?.slideNext()}
-          className="absolute top-[calc(50%_-_1.25rem)] right-[calc(1rem_-_50vw_+_50%)] z-20 hidden rounded-full active:translate-y-0! bg-white text-neutral-900 shadow-md hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-0 pointer-fine:inline-flex"
-        >
-          <ChevronRightIcon />
-        </Button>
+        {ARROWS.map(({ label, Icon, side }, i) => (
+          <Button
+            key={label}
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            aria-label={label}
+            disabled={
+              i === 0 ? activeIndex === 0 : activeIndex === entries.length - 1
+            }
+            onClick={() =>
+              i === 0
+                ? swiperRef.current?.slidePrev()
+                : swiperRef.current?.slideNext()
+            }
+            className={cn(
+              "absolute top-[calc(50%_-_1.25rem)] z-20 hidden rounded-full bg-white text-neutral-900 shadow-md active:translate-y-0! hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-0 pointer-fine:inline-flex",
+              side,
+            )}
+          >
+            <Icon />
+          </Button>
+        ))}
 
         {startIndex !== null ? (
           <Swiper
-            modules={[Keyboard]}
+            modules={[Keyboard, Virtual]}
             keyboard
+            virtual={{ addSlidesBefore: 1, addSlidesAfter: 1 }}
             observer
             observeParents
             initialSlide={startIndex}
             onSwiper={(swiper) => {
               swiperRef.current = swiper;
             }}
-            onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
+            onSlideChange={(swiper) => {
+              setActiveIndex(swiper.activeIndex);
+              setEditingId(null);
+            }}
             allowTouchMove={dragY === 0}
             className="size-full"
           >
-            {entries.map((entry) => {
-              const prompt = entry.prompt_id
-                ? promptById.get(entry.prompt_id)
-                : undefined;
-
-              return (
-                <SwiperSlide key={entry.id} className="h-full!">
-                  <div className="flex h-full flex-col sm:flex-row">
-                    <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center">
-                      <img
-                        src={photoUrl(entry.photo_path)}
-                        alt={entry.caption ?? ""}
-                        className="max-h-full max-w-full object-contain"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-3 overflow-y-auto p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:w-72 sm:shrink-0 sm:border-l sm:border-neutral-200 sm:pt-6">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex flex-col gap-0.5">
-                          {userName ? (
-                            <p className="text-sm font-semibold">{userName}</p>
-                          ) : null}
-                          <p className="text-xs text-neutral-500">
-                            {DateTime.fromISO(entry.entry_date).toFormat(
-                              "cccc, LLLL d, yyyy",
-                            )}
-                          </p>
-                        </div>
-                        {editable ? (
-                          <EntryMenu
-                            onEdit={() => setEditingId(entry.id)}
-                            onDelete={() => setDeletingId(entry.id)}
-                          />
-                        ) : null}
-                      </div>
-                      <EntryCaption
-                        entry={entry}
-                        editing={editingId === entry.id}
-                        onDone={() => setEditingId(null)}
-                      />
-                      {prompt ? (
-                        <div className="flex flex-col gap-1">
-                          <p className="text-[0.6875rem] leading-4 font-medium tracking-widest text-neutral-500 uppercase">
-                            Prompt
-                          </p>
-                          <p className="text-sm font-medium">
-                            {prompt.prompt_text}
-                          </p>
-                          {prompt.prompt_description ? (
-                            <p className="text-xs text-neutral-500">
-                              {prompt.prompt_description}
-                            </p>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </SwiperSlide>
-              );
-            })}
+            {entries.map((entry, index) => (
+              <SwiperSlide
+                key={entry.id}
+                virtualIndex={index}
+                className="h-full!"
+              >
+                <EntrySlide
+                  entry={entry}
+                  prompt={
+                    entry.prompt_id
+                      ? promptById.get(entry.prompt_id)
+                      : undefined
+                  }
+                  promptLoading={!!entry.prompt_id && prompts.isLoading}
+                  userName={userName}
+                  avatarPath={avatarPath}
+                  editable={editable}
+                  editing={editingId === entry.id}
+                  setEditingId={setEditingId}
+                  setDeletingId={setDeletingId}
+                />
+              </SwiperSlide>
+            ))}
           </Swiper>
         ) : null}
 
         <DeleteEntryDialog
           entry={entries.find((entry) => entry.id === deletingId) ?? null}
-          onOpenChange={(open) => {
-            if (!open) setDeletingId(null);
-          }}
+          onCancel={() => setDeletingId(null)}
           onDeleted={() => {
             setDeletingId(null);
             onClose();
@@ -235,3 +225,127 @@ export function PhotoViewer({
     </Dialog>
   );
 }
+
+const EntrySlide = memo(function EntrySlide({
+  entry,
+  prompt,
+  promptLoading,
+  userName,
+  avatarPath,
+  editable,
+  editing,
+  setEditingId,
+  setDeletingId,
+}: {
+  entry: Entry;
+  prompt: Prompt | undefined;
+  promptLoading: boolean;
+  userName?: string;
+  avatarPath: string | null;
+  editable: boolean;
+  editing: boolean;
+  setEditingId: (id: string | null) => void;
+  setDeletingId: (id: string | null) => void;
+}) {
+  const date = DateTime.fromISO(entry.entry_date);
+  const edit = () => setEditingId(entry.id);
+  const showCaption = !!entry.caption || editing || editable;
+
+  return (
+    <div className="flex h-full flex-col sm:flex-row">
+      <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center">
+        <img
+          src={photoUrl(entry.photo_path)}
+          alt={`${userName ? `${userName}'s photo` : "Photo"}${prompt ? ` for "${prompt.prompt_text}"` : ""}`}
+          className="max-h-full max-w-full object-contain"
+        />
+      </div>
+      <section
+        aria-label="Photo details"
+        className={cn(
+          "flex min-h-0 flex-col border-t border-border sm:max-h-none sm:w-80 sm:shrink-0 sm:border-t-0 sm:border-l",
+          editing ? "max-h-[60%]" : "max-h-[45%]",
+        )}
+      >
+        <div className="flex min-h-15 items-center gap-3 border-b border-border px-4 py-3">
+          {userName ? (
+            <ProfileAvatar
+              username={userName}
+              avatarPath={avatarPath}
+              className="size-9 text-sm"
+            />
+          ) : null}
+          <div className="flex min-w-0 flex-1 flex-col">
+            {userName ? (
+              <p className="truncate text-sm font-semibold text-foreground">
+                {userName}
+              </p>
+            ) : null}
+            <time
+              dateTime={entry.entry_date}
+              className={cn(
+                "truncate",
+                userName
+                  ? "text-xs text-muted-foreground"
+                  : "text-sm font-medium text-foreground",
+              )}
+            >
+              <span className="sm:hidden">
+                {date.toFormat("ccc, LLL d, yyyy")}
+              </span>
+              <span className="hidden sm:inline">
+                {date.toFormat("cccc, LLLL d, yyyy")}
+              </span>
+            </time>
+          </div>
+          {editable ? (
+            <EntryMenu onEdit={edit} onDelete={() => setDeletingId(entry.id)} />
+          ) : null}
+        </div>
+
+        {prompt || promptLoading || showCaption ? (
+          <div
+            className="flex min-h-0 flex-col divide-y divide-border overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]"
+            onTouchStart={(event) => {
+              if (event.currentTarget.scrollTop > 0) event.stopPropagation();
+            }}
+          >
+            {prompt ? (
+              <div className="flex flex-col gap-1 p-4">
+                <p className="text-sm leading-relaxed break-words text-foreground">
+                  <span className="font-semibold text-primary">Prompt</span>
+                  <span aria-hidden className="mx-1.5 text-muted-foreground">
+                    –
+                  </span>
+                  <span className="sr-only">: </span>
+                  {prompt.prompt_text}
+                </p>
+                {prompt.prompt_description ? (
+                  <p className="text-sm leading-relaxed break-words text-muted-foreground">
+                    {prompt.prompt_description}
+                  </p>
+                ) : null}
+              </div>
+            ) : promptLoading ? (
+              <div aria-hidden className="p-4">
+                <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
+              </div>
+            ) : null}
+
+            {showCaption ? (
+              <div className="p-4">
+                <EntryCaption
+                  entry={entry}
+                  userName={userName}
+                  editing={editing}
+                  onEdit={editable ? edit : undefined}
+                  onDone={() => setEditingId(null)}
+                />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </section>
+    </div>
+  );
+});
