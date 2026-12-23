@@ -29,7 +29,7 @@ export function StreakGrid({
             className="group relative aspect-square cursor-pointer overflow-hidden bg-muted outline-none has-[img:not([data-loaded])]:animate-pulse focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
           >
             <img
-              src={photoUrl(entry.photo_path)}
+              src={photoUrl(entry.thumb_path ?? entry.photo_path)}
               alt=""
               loading="lazy"
               ref={(img) => {

@@ -1,6 +1,8 @@
 "use server";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { PHOTOS_BUCKET } from "@/lib/streak/photo-path";
+import { tryCreateThumbnail } from "@/lib/streak/create-thumbnail";
+import { PHOTOS_BUCKET, thumbnailPath } from "@/lib/streak/photo-path";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -32,23 +34,21 @@ export async function createEntry(
   });
   if (error) return { error: error.message };
 
-  await deleteReplacedPhoto(supabase, replacedPath);
+  // Runs once the response is sent, so posting doesn't wait for it.
+  after(() => tryCreateThumbnail(photoPath));
+
+  if (replacedPath) await removePhoto(supabase, replacedPath);
   return {};
 }
 
-// The entry now points at the new photo, so the replaced one is unreferenced.
-// A failed cleanup shouldn't fail the submission, but it must be visible.
-async function deleteReplacedPhoto(
-  supabase: SupabaseClient,
-  path: string | null,
-) {
-  if (!path) return;
-
+// Deletes a photo no entry points at anymore, and its thumbnail (which may not
+// exist yet). A failure shouldn't fail the action, but it must be visible.
+async function removePhoto(supabase: SupabaseClient, path: string) {
   const { data: removed, error } = await supabase.storage
     .from(PHOTOS_BUCKET)
-    .remove([path]);
-  if (error || removed?.length !== 1) {
-    console.error("Failed to delete replaced photo", {
+    .remove([path, thumbnailPath(path)]);
+  if (error || !removed?.some((file) => file.name === path)) {
+    console.error("Failed to delete photo", {
       path,
       error: error?.message ?? "no object deleted",
     });
@@ -102,15 +102,7 @@ export async function deleteEntry(
   if (error) return { error: error.message };
   if (!deleted) return { error: "Photo not found." };
 
-  const { data: removed, error: removeError } = await supabase.storage
-    .from(PHOTOS_BUCKET)
-    .remove([deleted.photo_path]);
-  if (removeError || removed?.length !== 1) {
-    console.error("Failed to delete photo of deleted entry", {
-      path: deleted.photo_path,
-      error: removeError?.message ?? "no object deleted",
-    });
-  }
+  await removePhoto(supabase, deleted.photo_path);
 
   return {};
 }

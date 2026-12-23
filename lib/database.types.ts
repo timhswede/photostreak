@@ -101,6 +101,8 @@ export type Database = {
           id: string
           photo_path: string
           prompt_id: string | null
+          thumb_attempts: number
+          thumb_path: string | null
           user_id: string
         }
         ComputedFields: never
@@ -111,6 +113,8 @@ export type Database = {
           id?: string
           photo_path: string
           prompt_id?: string | null
+          thumb_attempts?: number
+          thumb_path?: string | null
           user_id: string
         }
         Update: {
@@ -120,6 +124,8 @@ export type Database = {
           id?: string
           photo_path?: string
           prompt_id?: string | null
+          thumb_attempts?: number
+          thumb_path?: string | null
           user_id?: string
         }
         Relationships: [
@@ -157,6 +163,7 @@ export type Database = {
         Args: { p_limit?: number; p_older_than?: string }
         Returns: string[]
       }
+      pending_thumbnails: { Args: { p_limit?: number }; Returns: string[] }
       prompt_for: {
         Args: { p_day: string }
         Returns: {
@@ -172,6 +179,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      start_thumbnail: { Args: { p_photo_path: string }; Returns: boolean }
       streak_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
