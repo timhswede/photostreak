@@ -2,13 +2,16 @@
 
 import { useStreakStats } from "@/lib/streak/hooks/use-streak-stats";
 
+function formatDays(count: number) {
+  return `${count} ${count === 1 ? "day" : "days"}`;
+}
+
 function bestRunNote(streak: number, longestStreak: number) {
   if (longestStreak === 0) return "Post today to start your first streak.";
   if (streak === 0)
-    return `Your best run is ${longestStreak} days. Post today to start a new one.`;
+    return `Your best run is ${formatDays(longestStreak)}. Post today to start a new one.`;
   if (streak >= longestStreak) return "Matching your best run.";
-  const gap = longestStreak - streak;
-  return `${gap} ${gap === 1 ? "day" : "days"} from your best run.`;
+  return `${formatDays(longestStreak - streak)} from your best run.`;
 }
 
 export function ProfileStats({ userId }: { userId: string }) {
