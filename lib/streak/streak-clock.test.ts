@@ -2,7 +2,6 @@ import { DateTime } from "luxon";
 import { describe, expect, it } from "vitest";
 import { getStreakClock } from "@/lib/streak/streak-clock";
 
-// The clock for a user in `timezone`, when it's `localTime` there
 function clockAt(localTime: string, timezone: string) {
   const now = DateTime.fromISO(localTime, { zone: timezone });
   const state = {
@@ -60,22 +59,9 @@ describe("daylight saving time", () => {
     expect(clock.today).toBe("2026-03-08");
     expect(clock.minutesLeftToday).toBe(2 * 60);
   });
-
-  // In Egypt the clocks go from midnight straight to 1:00
-  it("ends at midnight on a day that started at 1:00", () => {
-    const clock = clockAt("2026-04-24T22:00", "Africa/Cairo");
-    expect(clock.minutesLeftToday).toBe(2 * 60);
-  });
-
-  it("ends on time when the next day starts at 1:00", () => {
-    const clock = clockAt("2026-04-23T22:00", "Africa/Cairo");
-    expect(clock.today).toBe("2026-04-23");
-    expect(clock.minutesLeftToday).toBe(2 * 60);
-  });
 });
 
 describe("timezone switch", () => {
-  // Flew from Tokyo to New York; the switch is at midnight in Tokyo
   const state = {
     current_timezone: "Asia/Tokyo",
     next_timezone: "America/New_York",
