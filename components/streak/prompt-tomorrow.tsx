@@ -2,7 +2,7 @@
 
 import { DateTime } from "luxon";
 import { Eye, Lock } from "lucide-react";
-import { usePromptFor } from "@/lib/streak/hooks/use-prompt-for";
+import { useDailyPrompt } from "@/lib/streak/hooks/use-daily-prompt";
 import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
 import { useStreakStats } from "@/lib/streak/hooks/use-streak-stats";
 
@@ -14,7 +14,7 @@ export function PromptTomorrow({ userId }: { userId: string }) {
   const stats = useStreakStats(userId);
   const postedToday = stats.data?.posted_today;
   const tomorrow = DateTime.fromISO(today).plus({ days: 1 }).toISODate()!;
-  const { data: prompt } = usePromptFor(
+  const { data: prompt } = useDailyPrompt(
     isLoading || !postedToday ? null : tomorrow,
   );
 

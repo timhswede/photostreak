@@ -1,17 +1,10 @@
 import sharp from "sharp";
-import { PHOTOS_BUCKET, thumbnailPath } from "@/lib/streak/photo-path";
+import { PHOTOS_BUCKET, thumbnailPath } from "@/lib/photos/photo-path";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// Grid tiles are square, so the shorter side is what has to be sharp enough.
 const THUMBNAIL_SIZE = 400;
-// Rejects decompression bombs. Uploads are at most 1920px on the longer side.
 const MAX_INPUT_PIXELS = 50_000_000;
 
-/**
- * Makes the thumbnail of an entry's photo. Runs after the entry is saved, and
- * again from the retry job if that didn't finish. Safe to run twice, even at
- * the same time: both runs write the same file and the same path.
- */
 export async function createThumbnail(
   photoPath: string,
   supabase = createAdminClient(),
@@ -32,7 +25,7 @@ export async function createThumbnail(
   const thumbnail = await sharp(await photo.arrayBuffer(), {
     limitInputPixels: MAX_INPUT_PIXELS,
   })
-    .rotate() // Applies the EXIF orientation, which the output doesn't keep.
+    .rotate()
     .resize(THUMBNAIL_SIZE, THUMBNAIL_SIZE, {
       fit: "outside",
       withoutEnlargement: true,
@@ -55,14 +48,13 @@ export async function createThumbnail(
     .select("id");
   if (saveError) throw saveError;
 
-  // The photo was replaced or deleted in the meantime.
+
   if (!saved.length) {
     const { error } = await bucket.remove([thumbPath]);
     if (error) throw error;
   }
 }
 
-/** Failures are logged rather than thrown; the retry job picks them up. */
 export async function tryCreateThumbnail(photoPath: string): Promise<boolean> {
   try {
     await createThumbnail(photoPath);

@@ -1,7 +1,7 @@
 "use client";
 
 import { Flame } from "lucide-react";
-import { StreakCalendarWeek } from "@/components/streak/streak-calendar-week";
+import { StreakWeek } from "@/components/streak/streak-week";
 import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
 import { useStreakStats } from "@/lib/streak/hooks/use-streak-stats";
 import { cn } from "@/lib/utils";
@@ -149,7 +149,7 @@ export function StreakStatus({ userId }: { userId: string }) {
         </p>
       ) : null}
 
-      <StreakCalendarWeek userId={userId} />
+      <StreakWeek userId={userId} />
 
       {pending ? (
         <p className="text-xs text-muted-foreground">

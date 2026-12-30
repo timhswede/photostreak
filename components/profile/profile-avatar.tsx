@@ -1,4 +1,4 @@
-import { photoUrl } from "@/lib/streak/photo-path";
+import { photoUrl } from "@/lib/photos/photo-path";
 import { cn } from "@/lib/utils";
 
 /** The profile picture, or the username's initial when there isn't one. */

@@ -3,7 +3,7 @@
 import { Camera, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { FileDrop } from "@/components/streak/upload/use-file-drop";
+import type { FileDrop } from "@/components/upload/use-file-drop";
 
 export function EmptyDropzone({
   drop,

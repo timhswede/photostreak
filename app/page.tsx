@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Header } from "@/components/header";
-import { Navbar } from "@/components/navbar";
+import { Header } from "@/components/layout/header";
+import { Navbar } from "@/components/layout/navbar";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {

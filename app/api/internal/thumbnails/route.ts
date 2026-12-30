@@ -1,4 +1,4 @@
-import { tryCreateThumbnail } from "@/lib/streak/create-thumbnail";
+import { tryCreateThumbnail } from "@/lib/photos/create-thumbnail";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 60;

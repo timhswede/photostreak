@@ -1,5 +1,5 @@
-import { AuthForm } from "@/components/auth-form";
-import { AuthPage } from "@/components/auth-page";
+import { AuthForm } from "@/components/auth/auth-form";
+import { AuthPage } from "@/components/auth/auth-page";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { updatePassword } from "@/lib/auth/actions";

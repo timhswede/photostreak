@@ -7,7 +7,7 @@ import {
   compressPhoto,
   deletePhoto,
   uploadPhoto,
-} from "@/lib/streak/upload-photo";
+} from "@/lib/photos/upload-photo";
 
 export const UPLOAD_STAGES = ["compressing", "uploading", "saving"] as const;
 export type UploadStage = (typeof UPLOAD_STAGES)[number];

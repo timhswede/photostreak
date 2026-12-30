@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 const DAYS = 7;
 
-export function StreakCalendarWeek({ userId }: { userId: string }) {
+export function StreakWeek({ userId }: { userId: string }) {
   const { today } = useStreakClock();
   const entries = useEntries(userId);
 

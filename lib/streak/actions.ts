@@ -1,8 +1,8 @@
 "use server";
 import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { tryCreateThumbnail } from "@/lib/streak/create-thumbnail";
-import { PHOTOS_BUCKET, thumbnailPath } from "@/lib/streak/photo-path";
+import { tryCreateThumbnail } from "@/lib/photos/create-thumbnail";
+import { PHOTOS_BUCKET, thumbnailPath } from "@/lib/photos/photo-path";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 

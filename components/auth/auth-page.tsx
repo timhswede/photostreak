@@ -1,5 +1,5 @@
-import { Header } from "@/components/header";
-import { Navbar } from "@/components/navbar";
+import { Header } from "@/components/layout/header";
+import { Navbar } from "@/components/layout/navbar";
 
 // Shared frame for the login, sign-up and password pages.
 export function AuthPage({

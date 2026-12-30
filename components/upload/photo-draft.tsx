@@ -10,8 +10,8 @@ import {
 } from "@/lib/streak/hooks/use-create-entry";
 import type { Tables } from "@/lib/database.types";
 import { cn } from "@/lib/utils";
-import type { FileDrop } from "@/components/streak/upload/use-file-drop";
-import type { PickedPhoto } from "@/components/streak/upload/use-photo-picker";
+import type { FileDrop } from "@/components/upload/use-file-drop";
+import type { PickedPhoto } from "@/components/upload/use-photo-picker";
 
 export type DraftDetails = { caption: string; answersPrompt: boolean };
 

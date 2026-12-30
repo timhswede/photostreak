@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 import { Settings } from "lucide-react";
-import { LogoutButton } from "@/components/logout-button";
+import { LogoutButton } from "@/components/auth/logout-button";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +21,7 @@ import {
   compressPhoto,
   deletePhoto,
   uploadPhoto,
-} from "@/lib/streak/upload-photo";
+} from "@/lib/photos/upload-photo";
 
 export function ProfileSettings({
   userId,
@@ -112,7 +112,6 @@ function Section({
   );
 }
 
-/** The current profile photo, with a menu to upload a new one or remove it. */
 function AvatarPicker({
   userId,
   username,
@@ -185,7 +184,6 @@ function AvatarPicker({
           hidden
           onChange={(event) => {
             const file = event.target.files?.[0];
-            // Clear it so picking the same file again still fires onChange.
             event.target.value = "";
             if (file) void upload(file);
           }}
@@ -207,7 +205,6 @@ function AvatarPicker({
               type="button"
               className="py-3.5 font-semibold text-primary hover:bg-muted"
               onClick={() => {
-                // Open the picker inside the click: browsers block it later.
                 inputRef.current?.click();
                 setMenuOpen(false);
               }}
@@ -247,7 +244,6 @@ function AvatarPicker({
 
 type FormState = { error?: string; message?: string } | undefined;
 
-/** One input with a Save button, for a single account field. */
 function FieldForm({
   action,
   value,
@@ -269,8 +265,6 @@ function FieldForm({
     <form action={formAction} className="flex flex-col gap-2">
       <div className="flex gap-2">
         <Input
-          // A new input when the saved value changes: Base UI warns if an
-          // uncontrolled input's defaultValue changes after mounting.
           key={value}
           name={name}
           type={type}

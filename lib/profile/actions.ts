@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { PHOTOS_BUCKET } from "@/lib/streak/photo-path";
+import { PHOTOS_BUCKET } from "@/lib/photos/photo-path";
 
 export type ProfileState = { error?: string; message?: string } | undefined;
 
@@ -38,11 +38,6 @@ export async function updateUsername(
   return { message: "Username saved." };
 }
 
-/**
- * Saves an uploaded picture (already in the user's folder) as their avatar,
- * or removes it with `null`, and deletes the previous file. The database
- * only accepts the user's own avatar-*.jpg paths.
- */
 export async function updateAvatar(
   path: string | null,
 ): Promise<{ error?: string }> {
@@ -61,7 +56,6 @@ export async function updateAvatar(
     .eq("id", user.id);
   if (error) return { error: error.message };
 
-  // The nightly cleanup would also catch it, but the bucket is public.
   const previous = profile?.avatar_path;
   if (previous && previous !== path) {
     const { error: removeError } = await supabase.storage

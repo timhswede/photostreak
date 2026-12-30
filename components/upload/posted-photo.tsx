@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Tables } from "@/lib/database.types";
-import { photoUrl } from "@/lib/streak/photo-path";
+import { photoUrl } from "@/lib/photos/photo-path";
 
 const CELEBRATION_MS = 3000;
 

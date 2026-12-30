@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { PhotoViewer } from "@/components/streak/photo-viewer";
+import { PhotoViewer } from "@/components/photos/photo-viewer";
 import { StreakCalendar } from "@/components/streak/streak-calendar";
-import { StreakGrid } from "@/components/streak/streak-grid";
+import { PhotoGrid } from "@/components/photos/photo-grid";
 import { useEntries } from "@/lib/streak/hooks/use-entries";
 
 export function ProfileActivity({
@@ -46,7 +46,7 @@ export function ProfileActivity({
           if (index !== -1) setOpenIndex(index);
         }}
       />
-      <StreakGrid entries={list} onSelect={setOpenIndex} />
+      <PhotoGrid entries={list} onSelect={setOpenIndex} />
       <PhotoViewer
         entries={list}
         startIndex={openIndex}

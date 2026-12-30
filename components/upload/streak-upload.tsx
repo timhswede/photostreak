@@ -3,17 +3,14 @@
 import { useState } from "react";
 import { useCreateEntry } from "@/lib/streak/hooks/use-create-entry";
 import { useEntries } from "@/lib/streak/hooks/use-entries";
-import { usePromptFor } from "@/lib/streak/hooks/use-prompt-for";
+import { useDailyPrompt } from "@/lib/streak/hooks/use-daily-prompt";
 import { useStreakClock } from "@/lib/streak/hooks/use-streak-clock";
-import { EmptyDropzone } from "@/components/streak/upload/empty-dropzone";
-import {
-  PhotoDraft,
-  type DraftDetails,
-} from "@/components/streak/upload/photo-draft";
-import { PostedPhoto } from "@/components/streak/upload/posted-photo";
-import { PromptHeading } from "@/components/streak/upload/prompt-heading";
-import { useFileDrop } from "@/components/streak/upload/use-file-drop";
-import { usePhotoPicker } from "@/components/streak/upload/use-photo-picker";
+import { EmptyDropzone } from "@/components/upload/empty-dropzone";
+import { PhotoDraft, type DraftDetails } from "@/components/upload/photo-draft";
+import { PostedPhoto } from "@/components/upload/posted-photo";
+import { PromptHeading } from "@/components/upload/prompt-heading";
+import { useFileDrop } from "@/components/upload/use-file-drop";
+import { usePhotoPicker } from "@/components/upload/use-photo-picker";
 
 function preventDropNavigation(event: React.DragEvent) {
   event.preventDefault();
@@ -21,7 +18,7 @@ function preventDropNavigation(event: React.DragEvent) {
 
 export function StreakUpload({ userId }: { userId: string }) {
   const clock = useStreakClock();
-  const prompt = usePromptFor(clock.isLoading ? null : clock.today);
+  const prompt = useDailyPrompt(clock.isLoading ? null : clock.today);
   const entries = useEntries(userId);
   const todaysEntry = entries.data?.find(
     (entry) => entry.entry_date === clock.today,

@@ -1,8 +1,7 @@
 import imageCompression from "browser-image-compression";
 import { createClient } from "@/lib/supabase/client";
-import { PHOTOS_BUCKET } from "@/lib/streak/photo-path";
+import { PHOTOS_BUCKET } from "@/lib/photos/photo-path";
 
-// The photos bucket only accepts this type.
 const PHOTO_TYPE = "image/jpeg";
 
 const COMPRESSION_OPTIONS = {
@@ -14,7 +13,6 @@ const COMPRESSION_OPTIONS = {
   fileType: PHOTO_TYPE,
 };
 
-/** `maxSize` caps the longer side, in pixels. */
 export async function compressPhoto(
   file: File,
   maxSize = COMPRESSION_OPTIONS.maxWidthOrHeight,
@@ -29,10 +27,6 @@ export async function compressPhoto(
   return compressed;
 }
 
-/**
- * Uploads to the user's folder and returns the storage path. `prefix` starts
- * the file name, e.g. "avatar-".
- */
 export async function uploadPhoto(
   compressed: File,
   userId: string,

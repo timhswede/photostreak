@@ -2,10 +2,10 @@
 
 import { DateTime } from "luxon";
 import type { Tables } from "@/lib/database.types";
-import { photoUrl } from "@/lib/streak/photo-path";
+import { photoUrl } from "@/lib/photos/photo-path";
 
 /** Every photo, newest first. `onSelect` gets the photo's index in `entries`. */
-export function StreakGrid({
+export function PhotoGrid({
   entries,
   onSelect,
 }: {

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { streakKeys } from "@/lib/streak/query-keys";
 
-export function usePromptFor(day: string | null) {
+export function useDailyPrompt(day: string | null) {
   return useQuery({
     queryKey: streakKeys.promptFor(day),
     queryFn: async () => {

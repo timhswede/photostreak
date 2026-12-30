@@ -10,7 +10,7 @@ import {
   DeleteEntryDialog,
   EntryCaption,
   EntryMenu,
-} from "@/components/streak/photo-controls";
+} from "@/components/photos/entry-controls";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,7 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Tables } from "@/lib/database.types";
-import { photoUrl } from "@/lib/streak/photo-path";
+import { photoUrl } from "@/lib/photos/photo-path";
 import { cn } from "@/lib/utils";
 import { usePrompts } from "@/lib/streak/hooks/use-prompts";
 
